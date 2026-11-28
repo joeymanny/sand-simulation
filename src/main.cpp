@@ -262,38 +262,38 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 			for (SandGrain& grain : col)
 				grain.updatePosition(dt);
 
-// Step 4: Settle particles when they've been doing too much
-const int iterations = 15;
-for (int i = 0; i < iterations; i++) {
-    // reset the grid
-    ptrGrid.zero();
+	// Step 4: Settle particles when they've been doing too much
+	const int iterations = 15;
+	for (int i = 0; i < iterations; i++) {
+		// reset the grid
+		ptrGrid.zero();
 
-    // get the particle
-    for (vector<vector<SandGrain>>& row : grid.the) {
-        for (vector<SandGrain>& col : row) {
-            for (SandGrain& grain : col) {
-                // Find neighboring cells
-                int gridX = ptrGrid.getGridX(grain.getPosition().x());
-                int gridY = ptrGrid.getGridY(grain.getPosition().y());
-                // Check adjacent grid for particles
-                for (int y = max(0, gridY - 1); y <= min(gridY + 1, ptrGrid.cellsY - 1); y++) {
-                    for (int x = max(0, gridX - 1); x <= min(gridX + 1, ptrGrid.cellsX - 1); x++) {
-                        for (SandGrain* other : ptrGrid.the[y][x]) {
-                            // Make sure that they're different particles
-                            if (grain.id() == other->id())
-                                continue;
-                            settleCollision(&grain, other);
+		// get the particle
+		for (vector<vector<SandGrain>>& row : grid.the) {
+			for (vector<SandGrain>& col : row) {
+				for (SandGrain& grain : col) {
+					// Find neighboring cells
+					int gridX = ptrGrid.getGridX(grain.getPosition().x());
+					int gridY = ptrGrid.getGridY(grain.getPosition().y());
+					// Check adjacent grid for particles
+					for (int y = max(0, gridY - 1); y <= min(gridY + 1, ptrGrid.cellsY - 1); y++) {
+						for (int x = max(0, gridX - 1); x <= min(gridX + 1, ptrGrid.cellsX - 1); x++) {
+							for (SandGrain* other : ptrGrid.the[y][x]) {
+								// Make sure that they're different particles
+								if (grain.id() == other->id())
+									continue;
+								settleCollision(&grain, other);
 
-                        }
-                    }
-                }
-                // Add the particle
-                SandGrain* tempPtr = &grain;
-                ptrGrid.addParticle(&tempPtr);
-            }
-        }
-    }
-}
+							}
+						}
+					}
+					// Add the particle
+					SandGrain* tempPtr = &grain;
+					ptrGrid.addParticle(&tempPtr);
+				}
+			}
+		}
+	}
 	// Step 5: Update grid placements
 	grid.updateGridPlacements();
 
@@ -303,7 +303,8 @@ for (int i = 0; i < iterations; i++) {
 	for (vector<vector<SandGrain>>& row : grid.the) {
 		for (vector<SandGrain>& col : row) {
 			for (SandGrain& grain : col) {
-				circle(&pixelData, grain.getPosition(), grain.RADIUS, 0xFFFFFFFF);
+				unsigned int color = grain.isStationary() ? 0x88FF88FF : 0xAAAAAAFF;
+				circle(&pixelData, grain.getPosition(), grain.RADIUS, grain.isComfortablyStationary() ? color : 0xFFFFFFFF);
 				// circle(&permanentTrail, grain.getPosition(), 5, 0xFF0000FF);
 
 				// TESTING CODE: Label each particle with it's ID for easy tracking

@@ -59,7 +59,11 @@ template <class SandType = SandGrain> class SandGrid {
 		int getGridY(double y) const;
 };
 
+// Andrew's elastic collision function
 bool collideParticles(SandGrain* a, SandGrain* b, SDL_Time dt);
+
+// My circle collision function
+bool collideStationaryParticle(SandGrain* a, const SandGrain* b, SDL_Time dt);
 
 // stuff needed
 // One thing to have is a function to convert particle positions to screen coordinates based on window size and zoom

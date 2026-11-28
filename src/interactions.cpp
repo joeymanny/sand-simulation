@@ -257,6 +257,10 @@ bool settleCollision(SandGrain* a, SandGrain* b) {
     return true;
 }
 
+bool collideStationaryParticle(SandGrain* a, const SandGrain* b, SDL_Time dt) {
+
+}
+
 // Explicit instantiation
 template class SandGrid<SandGrain>;
 template class SandGrid<SandGrain*>;
