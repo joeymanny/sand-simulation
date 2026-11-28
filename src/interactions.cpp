@@ -192,7 +192,7 @@ bool collideParticles(SandGrain* a, SandGrain* b, SDL_Time dt) {
     return true;
 }
 
-//corrects overlap WITHOUT adding velocity
+//corrects overlap without pushing
 bool settleCollision(SandGrain* a, SandGrain* b) {
     if (a == nullptr || b == nullptr || a == b)
         return false;
