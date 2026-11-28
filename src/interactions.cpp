@@ -159,7 +159,7 @@ bool collideParticles(SandGrain* a, SandGrain* b, SDL_Time dt) {
 
     //find the ammount to be added along the vector connecting the 2 collisions and add it
     if (relativeNormalVelocity < -1e-9) {
-        Vec2 impulse = normal.scale(-(1 + 2 * BOUNCE_VELOCITY_LOSS_MOD) * relativeNormalVelocity * 0.5);
+        Vec2 impulse = normal.scale(-(1 + BOUNCE_VELOCITY_LOSS_MOD) * relativeNormalVelocity * 0.5);
         newVelocityA = newVelocityA.add(impulse);
         newVelocityB = newVelocityB.add(impulse.scale(-1)); }
 
@@ -178,8 +178,8 @@ bool collideParticles(SandGrain* a, SandGrain* b, SDL_Time dt) {
     a->position = collisionA;
     b->position = collisionB;
 
-    a->velocity = newVelocityA.scale(1 - SandGrain::frictionMult);
-    b->velocity = newVelocityB.scale(1 - SandGrain::frictionMult);
+    a->velocity = newVelocityA.scale(1 - SandGrain::frictionMult / 10);
+    b->velocity = newVelocityB.scale(1 - SandGrain::frictionMult / 10);
 
     double remainingTime = deltaTime - t;
 
@@ -192,28 +192,44 @@ bool collideParticles(SandGrain* a, SandGrain* b, SDL_Time dt) {
     return true;
 }
 
+//corrects overlap WITHOUT adding velocity
+bool settleCollision(SandGrain* a, SandGrain* b) {
+    if (a == nullptr || b == nullptr || a == b)
+        return false;
 
+    Vec2 difference = a->getPosition().add(b->getPosition().negate());
+    double distance = difference.magnitude();
+    double radiusSum = 2 * SandGrain::RADIUS;
 
+    // No overlap
+    if (distance >= radiusSum || distance < 1e-10)
+        return false;
 
+    // Same explination as previous function
+    Vec2 normal = difference.scale(1.0 / distance);
+    double overlap = radiusSum - distance;
+    double slop = 0.01;
+    double percent = 0.2;
 
-// 1. Find time at which the particles interact (between 0 and 1 tick)
-//      1a. Relative Velocity = (ending - starting pos 1) - (ending - starting pos 2)
-//      1b. Relative Pos = starting pos 1 - starting pos 2
-//      1c. var1 = dot (relative velocity, realative velocity)
-//      1d. var2 = 2 * dot(relative pos 1, relative velcoity)
-//      1e. var3 = dot(relative pos 1, relative pos 1) - 4 * pow(radius,2)
-//      1f. Time = min((-var2 - sqrt(pow(var2,2) [+/-] 4 * var1 * var3)) / (2 * var1))
-//      Note: if time is between 0 and 1, the particles do not interact
-// 2. Find the point at which they interact
-//      2a. Point of Collision for particle 1: starting pt 1 + Time * (ending pt 1 - starting pt 1)
-//      2b. Point of Collision for particle 2: starting pt 2 + Time * (ending pt 2 - starting pt 2)
-// 3. Find Ending Position after Collision
-//      3a. Relative Normal Vector = (Relative pos + Relative Velocity * Time) / (2* Radius)
-//      3b. Difference in Velocities = Velocity of 1 - Velocity of 2
-//      3c. New Velociy of 1 = Velocity of 1 - dot(dot(diff of velo, relative normal), relative normal)
-//      3d. New Velociy of 2 = Velocity of 2 + dot(dot(diff of velo, relative normal), relative normal)
-//      3e. Ending Pos 1 = Velocity of 1 * t + (1 - friction) * (1 - Time) * New Velocity of 1
-//      3e. Ending Pos 2 = Velocity of 2 * t + (1 - friction) * (1 - Time) * New Velocity of 2
+    // Correct by inly a percent of the overlap
+    double correctionAmount = max(overlap - slop, 0.0) * percent * 0.5;
+    Vec2 correction = normal.scale(correctionAmount);
+
+    a->position = a->getPosition().add(correction);
+    b->position = b->getPosition().add(correction.scale(-1));
+
+    Vec2 relativeVelocity = a->getVelocity().add(b->getVelocity().negate());
+    double normalVelocity = relativeVelocity.dotProduct(normal);
+
+    if (normalVelocity < 0) {
+        double impulseMagnitude = -normalVelocity * 0.5;
+        Vec2 impulse = normal.scale(impulseMagnitude);
+
+        a->velocity = a->getVelocity().add(impulse);
+        b->velocity = b->getVelocity().add(impulse.scale(-1));
+    }
+    return true;
+}
 
 // Explicit instantiation
 template class SandGrid<SandGrain>;
