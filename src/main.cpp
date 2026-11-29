@@ -80,9 +80,6 @@ Slider sliders[NUM_SLIDERS] = {
 ProgramSlider selectedSlider = ProgramSlider::NONE; // could also just do NONE
 // constexpr int SLIDER_AIR_RES_INDEX = 0;
 // float sliderAirResistance = 1.0; // range from X to Y
-float sliderGravity = 9.8; // range form X to Y
-float sliderSandFriction = 1.0; // X to Y
-int sandParticles = 1000;
 
 // Initialize and open a window of width `screenWidth` and height `screenHeight`
 bool windowInit();
