@@ -24,6 +24,7 @@
 #include "headers/sand.h"
 
 // Global constants
+#define MAX_SAND_PARTICLES 250
 #define FPS_LIMIT 60
 #define NS_PER_SEC 1000000000
 constexpr long NS_PER_FRAME = NS_PER_SEC / FPS_LIMIT;
@@ -72,10 +73,10 @@ enum ProgramSlider{
 Slider sliders[NUM_SLIDERS] = {
 	// slider construction:
 	// {xPos, yPos, minVal, maxVal, value}
-	{20, 20, 0.0, 0.5, 0.02, 'F'}, // Friction slider, accessible with sliders[FRICTION].getValue()
-	{20, 40, 0.0, 1.0, 0.5, 'R'}, // Air resistance slider, accessible with slider[PLATFORM].getValue()
-	{20, 60, 0.0, 10000.0, 4096.0, 'G'}, // Gravity
-	{20, 80, 0.0, 0.5, 0.2, 'A'} // Absorption
+	{30, 20, 0.0, 0.5, 0.02, 'F'}, // Friction slider, accessible with sliders[FRICTION].getValue()
+	{30, 40, 0.0, 1.0, 0.5, 'R'}, // Air resistance slider, accessible with slider[PLATFORM].getValue()
+	{30, 60, 0.0, 10000.0, 4096.0, 'G'}, // Gravity
+	{30, 80, 0.0, 0.5, 0.2, 'A'} // Absorption
 };
 ProgramSlider selectedSlider = ProgramSlider::NONE; // could also just do NONE
 // constexpr int SLIDER_AIR_RES_INDEX = 0;
@@ -86,8 +87,7 @@ bool windowInit();
 // Close the window
 void windowClose();
 
-// Initialize or re-initialize the particles
-void initializeParticles();
+void spawnFirstParticle();
 
 // This function is ran every frame. Return false to close the program.
 // The vase majority of the program functionality is here, so it is the first defined function
@@ -127,7 +127,8 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 		// Detect r-keydown to reset the particles
 		if (e->type == SDL_EVENT_KEY_DOWN) {
 			if (e->key.key == SDLK_R && !e->key.repeat) {
-				initializeParticles();
+				grid.zero();
+				spawnFirstParticle();
 				return true;
 			}
 		}
@@ -327,22 +328,8 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 	return true;
 }
 
-void initializeParticles() {
-	// Zero the particle list
-	grid.zero();
-
-	SandGrain testParticle0({200, 100});
-	testParticle0.instantAccelerate({-9999999, -9999999});
-	grid.addParticle(&testParticle0);
-	SandGrain testParticle1({225, 200});
-	testParticle1.instantAccelerate({-9999999, 9999999});
-	grid.addParticle(&testParticle1);
-	SandGrain testParticle2({600, 50});
-	testParticle2.instantAccelerate({9999999, -9999999});
-	grid.addParticle(&testParticle2);
-	SandGrain testParticle3({20, 20});
-	testParticle3.instantAccelerate({9999999, 9999999});
-	grid.addParticle(&testParticle3);
+void spawnFirstParticle() {
+	grid.addParticle({(float)SCREEN_WIDTH / 2, 50});
 }
 
 // No need to edit this function unless chaning something fundamental
@@ -363,21 +350,13 @@ int main() {
 	SDL_GetCurrentTime(&now);
 
 	// Initialize particles
-	initializeParticles();
+	spawnFirstParticle();
 
 	// Main loop
 	while (loop(&e, dt)) {
 		// Get the time it took to render
 		SDL_Time tick;
 		SDL_GetCurrentTime(&tick);
-
-		// linear congruent radomizer or something
-		int thing = tick % 200;
-		if (thing < 30 && grid.getSandCount() < 200) {
-			SandGrain testParticle2({SCREEN_WIDTH / 2.0 + ((thing - 10) * 5), 50});
-			grid.addParticle(&testParticle2);
-			// SDL_Log("%d", grid.getSandCount());
-		}
 
 		// Sleep until you are able to render the next frame. This is what allows framerate limiting
 		SDL_Time renderTime = tick - now;
@@ -393,6 +372,14 @@ int main() {
 
 		// Render the window
 		SDL_RenderPresent(renderer);
+
+		// Add another particle maybe
+		int thing = tick % 202;
+		if (thing < 30 && grid.getSandCount() < MAX_SAND_PARTICLES) {
+			SandGrain testParticle2({SCREEN_WIDTH / 2.0 + ((thing - 15) * 5), 50});
+			grid.addParticle(&testParticle2);
+			// SDL_Log("%d", grid.getSandCount());
+		}
 	}
 
 	// Close the window and terminate the program
