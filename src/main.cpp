@@ -75,7 +75,7 @@ Slider sliders[NUM_SLIDERS] = {
 	{20, 20, 0.0, 0.5, 0.02}, // Friction slider, accessible with sliders[FRICTION].getValue()
 	{20, 40, 0.0, 1.0, 0.5}, // Air resistance slider, accessible with slider[PLATFORM].getValue()
 	{20, 60, 0.0, 10000.0, 4096.0}, // Gravity
-	{20, 80, 0.0, 1.0, 0.2} // Absorption
+	{20, 80, 0.0, 0.5, 0.2} // Absorption
 };
 ProgramSlider selectedSlider = ProgramSlider::NONE; // could also just do NONE
 // constexpr int SLIDER_AIR_RES_INDEX = 0;
