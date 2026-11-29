@@ -77,6 +77,7 @@ template <class SandType> void SandGrid<SandType>::zero() {
 	for (vector<vector<SandType>>& row : the)
 		for (vector<SandType>& cell : row)
 			cell = vector<SandType>();
+	sandCount = 0;
 }
 
 template <class SandType> int SandGrid<SandType>::getGridX(double x) const {
