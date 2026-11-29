@@ -14,12 +14,13 @@
 #include <string>
 using namespace std;
 
-Slider::Slider(int inXPos, int inYPos, float inMin, float inMax, float inValue) {
+Slider::Slider(int inXPos, int inYPos, float inMin, float inMax, float inValue, char inLabel) {
 	xPos = inXPos;
 	yPos = inYPos;
 	minVal = inMin;
 	maxVal = inMax;
 	value = clamp(inValue, minVal, maxVal);
+	label = inLabel;
 }
 int Slider::x() {
 	return xPos;
@@ -77,6 +78,7 @@ void Slider::updateValFromMouseMotion(float absX, float deltaX) {
 // they are a wide rectangle with a red circle drawn to indicate value
 // don't place it too close to the right edge, it doesnt do any edge detection
 void Slider::drawSlider(vector<unsigned int>* pixels,bool drawAsPressed) {
+	drawChar(pixels, {xPos - 18.0, (float)yPos - 5.0}, 2.0, 0xffffffff, label);
 	// Draw a rectangle for the slider bar
 	for (int row = yPos; row < yPos + SLIDER_HEIGHT; row++)
 		for (int col = xPos; col < xPos + SLIDER_WIDTH; col++)
@@ -327,6 +329,31 @@ void drawChar(vector<unsigned int>* pixels, const Vec2& location, float scale, u
 			setSquare(pixels, {location.x() + 1.0 * scale, location.y() + 4.0 * scale}, scale, color);
 			setSquare(pixels, {location.x() + 2.0 * scale, location.y() + 3.0 * scale}, scale, color);
 			setSquare(pixels, {location.x() + 3.0 * scale, location.y() + 2.0 * scale}, scale, color);
+			break;
+		case 'F':
+			setRect(pixels, location, { scale * 1.0, scale * 7.0}, color);
+			setRect(pixels, {location.x() + scale, location.y()}, {scale * 4.0, scale}, color);
+			setRect(pixels, {location.x() + scale, location.y() + scale * 2.0}, {scale * 2.0, scale}, color);
+			break;
+		case 'R':
+			setRect(pixels, location, {scale, scale * 7.0}, color);
+			setRect(pixels, {location.x() + scale, location.y()}, {scale * 3.0, scale}, color);
+			setSquare(pixels, {location.x() + scale * 4.0, location.y() + scale}, scale, color);
+			setRect(pixels, {location.x() + scale, location.y() + scale * 2.0}, {scale * 3.0, scale}, color);
+			setRect(pixels, {location.x() + scale * 4.0, location.y() + scale * 3.0}, {scale , scale * 4.0}, color);
+			break;
+		case 'G':
+			setRect(pixels, {location.x() + scale, location.y()}, {scale * 4.0, scale}, color);
+			setRect(pixels, {location.x(), location.y() + scale,}, {scale, scale * 5.0}, color);
+			setRect(pixels, {location.x() + scale, location.y() + scale * 6.0}, {scale * 3.0, scale}, color);
+			setRect(pixels, {location.x() + 4.0 * scale, location.y() + 2.0 * scale}, {scale, scale * 4.0}, color);
+			setSquare(pixels, {location.x() + 3.0 * scale, location.y() + 2.0 * scale}, scale, color);
+			break;
+		case 'A':
+			setRect(pixels, {location.x() + scale, location.y()}, {scale * 3, scale}, color);
+			setRect(pixels, {location.x(), location.y() + scale}, {scale, scale * 6.0}, color);
+			setRect(pixels, {location.x() + scale * 4.0, location.y() + scale}, {scale, scale * 6}, color);
+			setRect(pixels, {location.x() + scale, location.y() + scale * 2.0}, {3 * scale, scale}, color);
 			break;
 		case '.':
 			setSquare(pixels, {location.x() + 2.0 * scale, location.y() + 6.0 * scale}, scale, color);

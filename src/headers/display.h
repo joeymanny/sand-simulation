@@ -30,8 +30,9 @@ class Slider {
 		float minVal;
 		float maxVal;
 		float value;
+		char label;
 	public:
-		Slider(int inXPos, int inYPos, float inMin, float inMax, float inValue);
+		Slider(int inXPos, int inYPos, float inMin, float inMax, float inValue, char inLabel);
 		// get slider x position at top left
 		int x();
 		// get slider y postiion at top left
