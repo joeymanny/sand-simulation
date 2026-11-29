@@ -141,14 +141,6 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 			for (SandGrain& grain : col)
 				grain.updateVelocity(dt);
 
-	// For the new collisions:
-	//     Move updating position to after this for loop i will describe:
-	//     For each particle in a given grid, check collisions between each other particle by:
-	//         collide 2 particles, and they will have a new position (collision stop) and new velocity (new trajectory)
-	//         for each iteration, add a 3rd particle to the system, ONLY check the collision between this and the 2 previously finished
-	//             collided particles
-	//     THEN finally update the positions after we have the new trajectories
-
 	// Step 2: Detect collisions, and update positions, and shrink partial velocities until there are no more collisions to
 	//     collide or no more partial velocities to shrink
 	// For checking collisions, you only need to check the grids that are reachable by the maximum velocity magnitude of all particles
@@ -191,35 +183,9 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 
 									// If the two grains of sand are not the same grain of sand, check collision
 									if (grain.id() != otherGrain->id()) {
-										// Vec2 beforeVelocityP0 = grain.getVelocity(); // TESTING CODE
-										// Vec2 beforePVelocityP0 = grain.getPartialVelocity(); // TESTING CODE
-										// Vec2 beforeVelocityP1 = otherGrain->getVelocity(); // TESTING CODE
-										// Vec2 beforePVelocityP1 = otherGrain->getPartialVelocity(); // TESTING CODE
-
-										// if (grain.isComfortablyStationary() && !otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If this grain is settled but the other isnt
-										// 	collided = collideStationaryParticle(otherGrain, &grain, dt);
-										// } else if (!grain.isComfortablyStationary() && otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If the other grain is settled but not this one
-										// 	collided = collideStationaryParticle(&grain, otherGrain, dt);
-										// } else { // Regular collision
-											collided = collideParticles(&grain, otherGrain, dt); // This will also update their properties
-										// }
-										if (collided) {
-
-											// TESTING CODE: Print velocity before and after, then visualize the collision stop
-											// SDL_Log("Particle Collision!");
-											// Vec2 afterVelocityP0 = grain.getVelocity();
-											// Vec2 afterPVelocityP0 = grain.getPartialVelocity();
-											// Vec2 afterVelocityP1 = otherGrain->getVelocity();
-											// Vec2 afterPVelocityP1 = otherGrain->getPartialVelocity();
-											// SDL_Log("\x1B[33mP%-3ld \x1B[31mPARTICLE\x1B[0m :: VELOCITY         | Before: (\x1B[34m%lf\x1B[0m, \x1B[34m%lf\x1B[0m), After: (\x1B[34m%lf\x1B[0m, \x1B[34m%lf\x1B[0m)", grain.id(), beforeVelocityP0.x(), beforeVelocityP0.y(), afterVelocityP0.x(), afterVelocityP0.y());
-											// SDL_Log("\x1B[33mP%-3ld \x1B[31mPARTICLE\x1B[0m :: PARTIAL VELOCITY | Before: (\x1B[36m%lf\x1B[0m, \x1B[36m%lf\x1B[0m), After: (\x1B[36m%lf\x1B[0m, \x1B[36m%lf\x1B[0m)", grain.id(), beforePVelocityP0.x(), beforePVelocityP0.y(), afterPVelocityP0.x(), afterPVelocityP0.y());
-											// SDL_Log("\x1B[33mP%-3ld \x1B[31mPARTICLE\x1B[0m :: VELOCITY         | Before: (\x1B[34m%lf\x1B[0m, \x1B[34m%lf\x1B[0m), After: (\x1B[34m%lf\x1B[0m, \x1B[34m%lf\x1B[0m)", otherGrain->id(), beforeVelocityP1.x(), beforeVelocityP1.y(), afterVelocityP1.x(), afterVelocityP1.y());
-											// SDL_Log("\x1B[33mP%-3ld \x1B[31mPARTICLE\x1B[0m :: PARTIAL VELOCITY | Before: (\x1B[36m%lf\x1B[0m, \x1B[36m%lf\x1B[0m), After: (\x1B[36m%lf\x1B[0m, \x1B[36m%lf\x1B[0m)", otherGrain->id(), beforePVelocityP1.x(), beforePVelocityP1.y(), afterPVelocityP1.x(), afterPVelocityP1.y());
-											// circle(&permanentTrail, grain.getPosition(), 5, 0xFF0000FF);
-											// circle(&permanentTrail, otherGrain->getPosition(), 5, 0xFF0000FF);
-
+										collided = collideParticles(&grain, otherGrain, dt); // This will also update their properties
+										if (collided)
 											break; // Stop the entire damn loop when a single collision happens
-										}
 									}
 								}
 								if (collided) break; // Stop the entire damn loop when a single collision happens
@@ -239,10 +205,6 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 		for (vector<vector<SandGrain>>& row : grid.the) {
 			for (vector<SandGrain>& col : row) {
 				for (SandGrain& grain : col) {
-					// TESTING/DEMO CODE: The proper way partial velocity is handled
-					// Vec2 beforeVelocity = grain.getVelocity(); // TESTING CODE
-					// Vec2 beforePVelocity = grain.getPartialVelocity(); // TESTING CODE
-
 					if (!grain.isStationary() && grain.detectScreenBoundsCollision(dt)) {
 						// If the particle is effectively immobile, structurallly stop it
 						if (grain.isSlowEnough())
@@ -251,12 +213,6 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 							// Reflect the particle if it is going fast enough
 							grain.screenBoundReflect(dt);
 						collided = true;
-
-						// TESTING/DEMO CODE: partial velocity
-						// Vec2 afterVelocity = grain.getVelocity();
-						// Vec2 afterPVelocity = grain.getPartialVelocity();
-						// SDL_Log("\x1B[33mP%-3ld \x1B[32mSCREEN\x1B[0m   :: VELOCITY         | Before: (\x1B[34m%lf\x1b[0m, \x1B[34m%lf\x1b[0m), After: (\x1B[34m%lf\x1b[0m, \x1B[34m%lf\x1b[0m)", grain.id(), beforeVelocity.x(), beforeVelocity.y(), afterVelocity.x(), afterVelocity.y());
-						// SDL_Log("\x1B[33mP%-3ld \x1B[32mSCREEN\x1B[0m   :: PARTIAL VELOCITY | Before: (\x1B[36m%lf\x1b[0m, \x1B[36m%lf\x1b[0m), After: (\x1B[36m%lf\x1b[0m, \x1B[36m%lf\x1b[0m)", grain.id(), beforePVelocity.x(), beforePVelocity.y(), afterPVelocity.x(), afterPVelocity.y());
 					}
 				}
 			}
@@ -319,14 +275,6 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 					color = 0xFFFFFFFF;
 				circle(&pixelData, grain.getPosition(), grain.RADIUS, color);
 				// circle(&permanentTrail, grain.getPosition(), 5, 0xFF0000FF);
-
-				// TESTING CODE: Label each particle with it's ID for easy tracking
-				// double position = -4;
-				// if (grain.id() / 100 >= 1)
-				// 	position = -16;
-				// else if (grain.id() / 10 >= 1)
-				// 	position = -10;
-				// drawText(&pixelData, grain.getPosition().add({position, -6}), 2.0, 0x000000FF, to_string(grain.id()));
 			}
 		}
 	}
@@ -458,10 +406,10 @@ bool windowInit() {
 		return false;
 	}
 	// Initialize VSync
-	// if (!SDL_SetRenderVSync(renderer, 1)) {
-	// 	SDL_Log("VSync Init error: %s", SDL_GetError());
-	// 	return false;
-	// }
+	if (!SDL_SetRenderVSync(renderer, 1)) {
+		SDL_Log("VSync Init error: %s", SDL_GetError());
+		return false;
+	}
 
 	// Create a pixel texture sized at the screen size for easy pixel updating
 	pixelTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
