@@ -35,7 +35,7 @@ void SandGrain::updateVelocity(SDL_Time dt) {
 	// Update the position if the particle is not stationary
 	if (!stationary) {
 		velocity.addAssign(Vec2(0, gravityAccel).scale(dtToSec(dt)));
-		velocity.addAssign(velocity.scale(AIR_RESISTANCE_SUB_MOD).scale(dtToSec(dt)).negate());
+		velocity.addAssign(velocity.scale(airResistanceSubMod).scale(dtToSec(dt)).negate());
 	} else {
 		velocity = {0, 0};
 	}
@@ -112,7 +112,7 @@ void SandGrain::screenBoundReflect(const double& dt) {
 	if (xReflect) {
 		// Reflect the velocity and attenuate it
 		velocity.set(-velocity.x(), velocity.y());
-		velocity.addAssign(velocity.scale(BOUNCE_VELOCITY_LOSS_MOD * angleMod(velocity.direction(), true, 0.5)).negate());
+		velocity.addAssign(velocity.scale(bounceVelocityLossMod * angleMod(velocity.direction(), true, 0.5)).negate());
 	}
 
 	// Y-axis reflection
@@ -135,7 +135,7 @@ void SandGrain::screenBoundReflect(const double& dt) {
 	if (yReflect) {
 		// Reflect the velocity and attenuate it
 		velocity.set(velocity.x(), -velocity.y());
-		velocity.addAssign(velocity.scale(BOUNCE_VELOCITY_LOSS_MOD * angleMod(velocity.direction(), false, 2)).negate());
+		velocity.addAssign(velocity.scale(bounceVelocityLossMod * angleMod(velocity.direction(), false, 2)).negate());
 	}
 
 	// Combine reflections to update position and set new cut trajectory

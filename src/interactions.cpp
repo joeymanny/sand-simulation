@@ -159,7 +159,7 @@ bool collideParticles(SandGrain* a, SandGrain* b, SDL_Time dt) {
 
 	//find the ammount to be added along the vector connecting the 2 collisions and add it
 	if (relativeNormalVelocity < -1e-9) {
-		Vec2 impulse = normal.scale(-(1 + 2 * BOUNCE_VELOCITY_LOSS_MOD) * relativeNormalVelocity * 0.5);
+		Vec2 impulse = normal.scale(-(1 + 2 * bounceVelocityLossMod) * relativeNormalVelocity * 0.5);
 		newVelocityA = newVelocityA.add(impulse);
 		newVelocityB = newVelocityB.add(impulse.scale(-1)); }
 

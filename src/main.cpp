@@ -53,10 +53,12 @@ SandGrid<SandGrain*> ptrGrid(SCREEN_WIDTH, SCREEN_HEIGHT);
 // this const must be updated by hand.
 // it must EXCLUDE the NONE variant.
 // READ COMMENT PLS
-#define NUM_SLIDERS 2
+#define NUM_SLIDERS 4
 enum ProgramSlider{
 	FRICTION,
-	PLATFORM,
+	AIRRES,
+	GRAVITY,
+	ABSORPTION,
 	// README before adding variants!
 	// add new variants above NONE
 	// and do not include the NONE variant
@@ -70,8 +72,10 @@ enum ProgramSlider{
 Slider sliders[NUM_SLIDERS] = {
 	// slider construction:
 	// {xPos, yPos, minVal, maxVal, value}
-	{20,20, 5.0, 10.0, 7.0}, // Friction slider, accessible with sliders[FRICTION].getValue()
-	{20, 40, 50.0, (float)SCREEN_WIDTH - 100, 300}, // Platform slider, accessible with slider[PLATFORM].getValue()
+	{20, 20, 0.0, 0.5, 0.02}, // Friction slider, accessible with sliders[FRICTION].getValue()
+	{20, 40, 0.0, 1.0, 0.5}, // Air resistance slider, accessible with slider[PLATFORM].getValue()
+	{20, 60, 0.0, 10000.0, 4096.0}, // Gravity
+	{20, 80, 0.0, 1.0, 0.2} // Absorption
 };
 ProgramSlider selectedSlider = ProgramSlider::NONE; // could also just do NONE
 // constexpr int SLIDER_AIR_RES_INDEX = 0;
@@ -131,6 +135,12 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 			}
 		}
 	}
+
+	// Update globals with slider values
+	SandGrain::frictionMult = sliders[FRICTION].getValue();
+	airResistanceSubMod = sliders[AIRRES].getValue();
+	SandGrain::gravityAccel = sliders[GRAVITY].getValue();
+	bounceVelocityLossMod = sliders[ABSORPTION].getValue();
 
 	// Refresh framebuffer to all black
 	pixelData = vector<unsigned int>(SCREEN_WIDTH * SCREEN_HEIGHT, 0x000000FF);
