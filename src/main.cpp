@@ -71,7 +71,7 @@ Slider sliders[NUM_SLIDERS] = {
 	// slider construction:
 	// {xPos, yPos, minVal, maxVal, value}
 	{20,20, 5.0, 10.0, 7.0}, // Friction slider, accessible with sliders[FRICTION].getValue()
-	{20, 40, 50.0, SCREEN_WIDTH - 100, 300}, // Platform slider, accessible with slider[PLATFORM].getValue()
+	{20, 40, 50.0, (float)SCREEN_WIDTH - 100, 300}, // Platform slider, accessible with slider[PLATFORM].getValue()
 };
 ProgramSlider selectedSlider = ProgramSlider::NONE; // could also just do NONE
 // constexpr int SLIDER_AIR_RES_INDEX = 0;
@@ -417,8 +417,9 @@ int main() {
 		SDL_GetCurrentTime(&tick);
 
 		// linear congruent radomizer or something
-		if (tick % 2000 < 100){
-			SandGrain testParticle2({SCREEN_WIDTH / 2.0 + (tick % 1000 - 50), 50});
+		int thing = tick % 200;
+		if (thing < 30 && grid.getSandCount() < 200) {
+			SandGrain testParticle2({SCREEN_WIDTH / 2.0 + ((thing - 10) * 5), 50});
 			grid.addParticle(&testParticle2);
 			// SDL_Log("%d", grid.getSandCount());
 		}
