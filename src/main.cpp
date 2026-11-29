@@ -196,13 +196,13 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 										// Vec2 beforeVelocityP1 = otherGrain->getVelocity(); // TESTING CODE
 										// Vec2 beforePVelocityP1 = otherGrain->getPartialVelocity(); // TESTING CODE
 
-										if (grain.isComfortablyStationary() && !otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If this grain is settled but the other isnt
-											collided = collideStationaryParticle(otherGrain, &grain, dt);
-										} else if (!grain.isComfortablyStationary() && otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If the other grain is settled but not this one
-											collided = collideStationaryParticle(&grain, otherGrain, dt);
-										} else { // Regular collision
+										// if (grain.isComfortablyStationary() && !otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If this grain is settled but the other isnt
+										// 	collided = collideStationaryParticle(otherGrain, &grain, dt);
+										// } else if (!grain.isComfortablyStationary() && otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If the other grain is settled but not this one
+										// 	collided = collideStationaryParticle(&grain, otherGrain, dt);
+										// } else { // Regular collision
 											collided = collideParticles(&grain, otherGrain, dt); // This will also update their properties
-										}
+										// }
 										if (collided) {
 
 											// TESTING CODE: Print velocity before and after, then visualize the collision stop
@@ -270,7 +270,7 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 				grain.updatePosition(dt);
 
 	// Step 4: Settle particles when they've been doing too much
-	const int iterations = 15;
+	const int iterations = 5;
 	for (int i = 0; i < iterations; i++) {
 		// reset the grid
 		ptrGrid.zero();
@@ -321,12 +321,12 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 				// circle(&permanentTrail, grain.getPosition(), 5, 0xFF0000FF);
 
 				// TESTING CODE: Label each particle with it's ID for easy tracking
-				double position = -4;
-				if (grain.id() / 100 >= 1)
-					position = -16;
-				else if (grain.id() / 10 >= 1)
-					position = -10;
-				drawText(&pixelData, grain.getPosition().add({position, -6}), 2.0, 0x000000FF, to_string(grain.id()));
+				// double position = -4;
+				// if (grain.id() / 100 >= 1)
+				// 	position = -16;
+				// else if (grain.id() / 10 >= 1)
+				// 	position = -10;
+				// drawText(&pixelData, grain.getPosition().add({position, -6}), 2.0, 0x000000FF, to_string(grain.id()));
 			}
 		}
 	}

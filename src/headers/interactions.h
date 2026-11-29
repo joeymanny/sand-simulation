@@ -21,7 +21,7 @@ template <class SandType = SandGrain> class SandGrid {
 	public:
 		// Width AND height of cell grid
 		// This should be greater than twice the radius of a particle
-		static constexpr int GRID_CELL_WIDTH = 50;
+		static constexpr int GRID_CELL_WIDTH = 12;
 		int cellsX, cellsY;
 
 		/*

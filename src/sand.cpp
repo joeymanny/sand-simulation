@@ -36,9 +36,10 @@ void SandGrain::updateVelocity(SDL_Time dt) {
 	if (!stationary) {
 		velocity.addAssign(Vec2(0, gravityAccel).scale(dtToSec(dt)));
 		velocity.addAssign(velocity.scale(AIR_RESISTANCE_SUB_MOD).scale(dtToSec(dt)).negate());
-
-		// Refresh velocity
+	} else {
+		velocity = {0, 0};
 	}
+	// Refresh velocity
 	partialVelocity = velocity;
 	// REMEMBER: Once particles are put on top of other particles, make a way to turn stationary off with other particles start moving
 

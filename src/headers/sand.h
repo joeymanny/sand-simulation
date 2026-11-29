@@ -30,7 +30,7 @@ class SandGrain {
 		unsigned long identifier;
 
 	public:
-		static constexpr double RADIUS = 20; // In pixels
+		static constexpr double RADIUS = 5; // In pixels
 
 		static double frictionMult;
 		static double gravityAccel;
