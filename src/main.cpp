@@ -195,7 +195,14 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 										// Vec2 beforePVelocityP0 = grain.getPartialVelocity(); // TESTING CODE
 										// Vec2 beforeVelocityP1 = otherGrain->getVelocity(); // TESTING CODE
 										// Vec2 beforePVelocityP1 = otherGrain->getPartialVelocity(); // TESTING CODE
-										collided = collideParticles(&grain, otherGrain, dt); // This will also update their properties
+
+										if (grain.isComfortablyStationary() && !otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If this grain is settled but the other isnt
+											collided = collideStationaryParticle(otherGrain, &grain, dt);
+										} else if (!grain.isComfortablyStationary() && otherGrain->isComfortablyStationary() && otherGrain->getVelocity().magnitude() <= PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD) { // If the other grain is settled but not this one
+											collided = collideStationaryParticle(&grain, otherGrain, dt);
+										} else { // Regular collision
+											collided = collideParticles(&grain, otherGrain, dt); // This will also update their properties
+										}
 										if (collided) {
 
 											// TESTING CODE: Print velocity before and after, then visualize the collision stop
@@ -303,8 +310,14 @@ bool loop(SDL_Event* e, SDL_Time dt) {
 	for (vector<vector<SandGrain>>& row : grid.the) {
 		for (vector<SandGrain>& col : row) {
 			for (SandGrain& grain : col) {
-				unsigned int color = grain.isStationary() ? 0x88FF88FF : 0xAAAAAAFF;
-				circle(&pixelData, grain.getPosition(), grain.RADIUS, grain.isComfortablyStationary() ? color : 0xFFFFFFFF);
+				unsigned int color;
+				if (grain.isComfortablyStationary())
+					color = 0x88FF88FF;
+				else if (grain.isStationary())
+					color = 0xAAAAAAFF;
+				else
+					color = 0xFFFFFFFF;
+				circle(&pixelData, grain.getPosition(), grain.RADIUS, color);
 				// circle(&permanentTrail, grain.getPosition(), 5, 0xFF0000FF);
 
 				// TESTING CODE: Label each particle with it's ID for easy tracking

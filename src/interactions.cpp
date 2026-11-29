@@ -258,7 +258,47 @@ bool settleCollision(SandGrain* a, SandGrain* b) {
 }
 
 bool collideStationaryParticle(SandGrain* a, const SandGrain* b, SDL_Time dt) {
+	Vec2 BRelToA = b->position.add(a->position.negate());
+	Vec2 scaledBeginPartialVelocity = a->partialVelocity.scale(dtToSec(dt));
+	Vec2 positionAfterVelocity = a->position.add(scaledBeginPartialVelocity);
+	double dot = BRelToA.unit().dotProduct(scaledBeginPartialVelocity.unit());
+	Vec2 E = scaledBeginPartialVelocity.unit().scale(dot).scale(BRelToA.magnitude()).add(a->position);
+	Vec2 S = E.add(a->position.negate());
+	Vec2 T = scaledBeginPartialVelocity.unit().add(S.unit());
+	Vec2 Dr = E.add(b->position.negate());
+	Vec2 Dw = E.add(a->position.negate());
+	Vec2 Drr = positionAfterVelocity.add(b->position.negate());
+	Vec2 Dp = scaledBeginPartialVelocity;
+	Vec2 De = E.add(positionAfterVelocity.negate());
+	double U = Dp.magnitude() + De.magnitude() - Dw.magnitude();
+	bool P = T.magnitude() > 1.5 && Dr.magnitude() <= (SandGrain::RADIUS * 2) && ((Drr.magnitude() <= (SandGrain::RADIUS * 2) && U - 1e-8 <= 0) || U - 1e-8 > 0);
+	if (P) {
+		double Df = sqrt(pow(2 * SandGrain::RADIUS, 2) - pow(Dr.magnitude(), 2));
+		Vec2 collisionStop = E.add(scaledBeginPartialVelocity.unit().negate().scale(Df));
+		Vec2 inverseFirstHalfPartialVelocity = a->position.add(collisionStop.negate());
+		Vec2 collStopRelToB = collisionStop.add(b->position.negate());
+		double dot2 = inverseFirstHalfPartialVelocity.unit().dotProduct(collStopRelToB.unit());
+		Vec2 G = collStopRelToB.unit().scale(dot2).scale(inverseFirstHalfPartialVelocity.magnitude()).add(collisionStop);
+		Vec2 J = G.add(a->position.negate()).scale(2);
+		Vec2 M = a->position.add(J);
+		Vec2 N = M.add(collisionStop.negate());
+		Vec2 Dv = positionAfterVelocity.add(collisionStop.negate());
+		Vec2 finalScaledPartialVelocity = N.unit().scale(Dv.magnitude());
+		a->partialVelocity = finalScaledPartialVelocity.scale(1/dtToSec(dt)).scale(0.8);
+		a->velocity = finalScaledPartialVelocity.unit().scale(inverseFirstHalfPartialVelocity.negate().magnitude() + finalScaledPartialVelocity.magnitude()).scale(1/dtToSec(dt)).scale(0.8);
+		a->position = collisionStop;
 
+		// If a particle collides with an immobile particle and is slow enough, stop it!
+		bool lowVelocityA = a->velocity.magnitude() < PARTICLE_COLL_VELOCITY_STOP_THRESHOLD;
+		if (lowVelocityA) {
+			a->velocity = {0, 0};
+			a->partialVelocity = {0, 0};
+			a->stationary = true;
+		}
+
+		return true;
+	} else
+		return false;
 }
 
 // Explicit instantiation

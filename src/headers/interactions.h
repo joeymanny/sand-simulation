@@ -10,7 +10,7 @@ using namespace std;
 #include "sand.h"
 
 // Constantinoples
-#define PARTICLE_COLL_VELOCITY_STOP_THRESHOLD 30
+#define PARTICLE_COLL_VELOCITY_STOP_THRESHOLD 10
 #define PARTICLE_COLL_VELOCITY_UNSETTLE_THRESHOLD 50
 
 // Sand state

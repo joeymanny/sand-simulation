@@ -12,7 +12,7 @@
 // Sweet spot velocity stop threshold: no sudden cuts, no unnecessary velocity updates. DO NOT CHANGE
 #define VELOCITY_STOP_THRESHOLD 38
 // Settle the particles if it displaces this much after a collision after being un-stationaried
-#define DISPLACEMENT_SETTLE_THRESHOLD 3
+#define DISPLACEMENT_SETTLE_THRESHOLD 5
 // Default gravity that makes things look realistic
 #define DEFAULT_GRAVITY 4096
 // Default friction arbitrarily chosen
