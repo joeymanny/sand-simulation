@@ -136,7 +136,8 @@ project.
 4. Design and Methodology:
 	- Describe the overall design of your program (e.g., functions, algorithms).
 	- Include flowcharts, pseudocode, or diagrams if applicable.
-	- Explain the logic and structure of your code.5. Implementation:
+	- Explain the logic and structure of your code.
+5. Implementation:
 	- Provide a detailed explanation of how you implemented the solution in C++.
 	- Highlight key parts of your code (e.g., functions, loops, data structures).
 	- Mention any libraries or tools used.
