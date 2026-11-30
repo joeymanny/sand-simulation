@@ -20,8 +20,7 @@
 	\
 
 	#context for a in document.author [
-		#a
-		#v(0.15em)
+		#par(a)
 	]
 
 	\
