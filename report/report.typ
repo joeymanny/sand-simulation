@@ -104,6 +104,7 @@
 	#show box: set align()
 
 	== Algorithms
+	DRAFT:: this section will describe the screen collisions and the particle collisions
 
 	== Algorithm Optimization
 	We knew from the start that collisions would be calculation-heavy, especially with multiple particles. The naive way to test particle interactions would be to test every particle with every other particle to see if they collide. This method would result in about $n^2$ tests where $n$ is the number of particles, while also sometimes testing the same particles twice.
