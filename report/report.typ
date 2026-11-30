@@ -1,4 +1,4 @@
-#let code = content => text(font: "DejaVu Sans Mono", size: 0.8em)[#content]
+#let code = content => box(text(font: "DejaVu Sans Mono", size: 0.8em)[#content])
 
 #set document(
 	title: "Unnamed Sand Simulation",
@@ -118,7 +118,7 @@
 #columns(2)[
 	#v(.2cm)
 	== Rendering
-	We originally wanted to simply draw directly to an SDL canvas. However, since we required pixel-precise, we would have been calling this function many thousands of times every frame. To avoid this, we opted to use textures instead. This means we had a large array of every pixel on the screen we could update, then send to SDL in one go. The color of the pixels was stored as an #code[unsigned int]. The array of pixels was 1-dimensional, with each row having a length equal to the width of the screen. To abstract this complexity, we created a function #code[setPixel] which takes in x- and y-coordinates and modifies a given array of pixels to a given color.
+	We originally wanted to simply draw directly to an SDL canvas using #code[SDL_RenderPoint()]. However, since we required pixel-precise, we would have been calling this function many thousands of times every frame. To avoid this, we opted to use textures instead. This means we had a large array of every pixel on the screen we could update, then send to SDL in one go. The color of the pixels was stored as an #code[unsigned int]. The array of pixels was 1-dimensional, with each row having a length equal to the width of the screen. To abstract this complexity, we created a function #code[setPixel] which takes in x- and y-coordinates and modifies a given array of pixels to a given color.
 
 	== The Vec2 Class
 
