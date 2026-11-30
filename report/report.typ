@@ -45,7 +45,7 @@
 
 #outline(title: smallcaps[Contents])
 
-#outline(title: smallcaps[List of figures],target: figure)
+#outline(title: smallcaps[List of Figures], target: figure)
 
 #pagebreak()
 
@@ -125,8 +125,24 @@
 	== Individual Sand Grains
 
 	== Sand Grain Collisions
+
+	== Putting Everything Together
 ]
 
+= User Interfacing
+#columns(2)[
+	#lorem(180)
+]
+
+= Testing and Results
+#columns(2)[
+	#lorem(500)
+]
+
+= Conclusions
+#columns(2)[
+	#lorem(500)
+]
 
 
 
