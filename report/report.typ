@@ -18,12 +18,12 @@
 	#title()
 
 	\
-	
+
 	#context {
 		document.author.at(0)
 	}
 
-	
+
 	#context {
 		document.author.at(1)
 	}
@@ -33,7 +33,7 @@
 	}
 
 	\
-	
+
 	CSCE A201
 
 	Section 603
@@ -41,7 +41,7 @@
 	Computer Programming I
 
 	Instructed by Kamran Siddique
-	
+
 	\
 
 	Submitted 11/30/2026
@@ -79,39 +79,43 @@
 
 
 	#show figure: set align(left)
-	#figure(
-		par(leading: 3.3pt)[
-		#h(0.3em) sand-simulation\
-			├── bin\
-			│#h(2em)└── libSDL3.a\
-			├── build\
-			│#h(2em)└── debug\
-			│#h(5em)└── sandsim\
-			├── LICENSE.txt\
-			├── Makefile\
-			├── README.md\
-			├── report\
-			│#h(2em)├── report.pdf\
-			│#h(2em)└── report.typ\
-			└── src\
-			#h(3em)├── display.cpp\
-			#h(3em)├── headers\
-			#h(3em)│#h(2em)├── common.h\
-			#h(3em)│#h(2em)├── display.h\
-			#h(3em)│#h(2em)├── interactions.h\
-			#h(3em)│#h(2em)├── math.h\
-			#h(3em)│#h(2em)└── sand.h\
-			#h(3em)├── interactions.cpp\
-			#h(3em)├── main.cpp\
-			#h(3em)├── math.cpp\
-			#h(3em)└── sand.cpp
-		],
-		caption: [Our final directory structure.],
-	) <tree_figure>
+	#show box: set align(center)
+	#box[
+		#figure(
+			par(leading: 3.3pt)[
+				#h(0.3em) sand-simulation\
+				├── bin\
+				│#h(2em)└── libSDL3.a\
+				├── build\
+				│#h(2em)└── debug\
+				│#h(5em)└── sandsim\
+				├── LICENSE.txt\
+				├── Makefile\
+				├── README.md\
+				├── report\
+				│#h(2em)├── report.pdf\
+				│#h(2em)└── report.typ\
+				└── src\
+				#h(3em)├── display.cpp\
+				#h(3em)├── headers\
+				#h(3em)│#h(2em)├── common.h\
+				#h(3em)│#h(2em)├── display.h\
+				#h(3em)│#h(2em)├── interactions.h\
+				#h(3em)│#h(2em)├── math.h\
+				#h(3em)│#h(2em)└── sand.h\
+				#h(3em)├── interactions.cpp\
+				#h(3em)├── main.cpp\
+				#h(3em)├── math.cpp\
+				#h(3em)└── sand.cpp
+			],
+			caption: [Our final directory structure.],
+		) <tree_figure>
+	]
 	#show figure: set align()
+	#show box: set align()
 ]
 
-	= Implementation
+= Implementation
 #columns(2)[
 	We originally wanted to simply draw directly to an SDL canvas. However, since we required pixel-precise, we would have been calling this function many thousands of times every frame. To avoid this, we opted to use textures instead. This means we had a large array of every pixel on the screen we could update, then send to SDL in one go. The color of the pixels was stored as an #code[unsigned int]. The array of pixels was 1-dimensional, with each row having a length equal to the width of the screen. To abstract this complexity, we created a function #code[setPixel] which takes in x- and y-coordinates and modifies a given array of pixels to a given color.
 
