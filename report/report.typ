@@ -71,6 +71,7 @@
 = Design and Methodology
 
 #columns(2)[
+#v(.2cm)
 	== Project Design
 	Our project relies on SDL3 for drawing to the screen, and it is the main backbone of our project. SDL runs in a loop in which each frame is drawn. The main logic of drawing each frame exists in a function called #code[loop]. #code[loop] returns a boolean to decide when a #code[while] loop should end (which happens whenever the user presses the "x" on the window). In order to have a good separation of concerns and to make divvying up the work easier, we broke the project up into several files. The header files all went into a headers folder while the #code[.cpp] files stayed in the root of #code[src]. @tree_figure shows the directory structure. This structure was especially helpful in reducing conflicts in our git commits. It also divided the project up into smaller parts, so each team member was knowledgeable in the files they worked on making it much easier for us to work independently and asynchronously. #code[math.h] and #code[math.cpp] contain the very important #code[Vec2] class and its implementation. #code[Vec2] is used nearly a hundred times throughout the project. The #code[sand.h] and #code[sand.cpp] files contain implementations for individual sand particles. #code[interactions.h] and #code[interactions.cpp] contain implementations for interactions between more than one sand particle. #code[display.h] and #code[display.cpp] contain implementations for displaying things to the screen.
 
@@ -116,6 +117,7 @@
 
 = Implementation
 #columns(2)[
+#v(.2cm)
 	== Rendering
 	We originally wanted to simply draw directly to an SDL canvas. However, since we required pixel-precise, we would have been calling this function many thousands of times every frame. To avoid this, we opted to use textures instead. This means we had a large array of every pixel on the screen we could update, then send to SDL in one go. The color of the pixels was stored as an #code[unsigned int]. The array of pixels was 1-dimensional, with each row having a length equal to the width of the screen. To abstract this complexity, we created a function #code[setPixel] which takes in x- and y-coordinates and modifies a given array of pixels to a given color.
 
