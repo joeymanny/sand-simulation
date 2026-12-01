@@ -126,11 +126,11 @@
 
 	and the quadratic equation solving for time. Some important distinctions are that:
 
-- $B$ gives the speed at which they are moving towards eachother, if $B < 0$ they are approaching eachother, if $B > 0$ they are moving away, and we don't need to check time for collision.
+- $B$ gives the speed at which they are moving towards each other, if $B < 0$ they are approaching each other, if $B > 0$ they are moving away, and we don't need to check time for collision.
 
 - $C$ gives the overlap between the objects, if $C < 0$ they are overlapping, if $C > 0$ they are not touching, and if $C = 0$ they are currently touching. Each of these need their own special case.
 
-- The quadratic gives two possible solutions, the lesser of these solutions gives the time at which the particles first touch, whereas the greater gives the time at which they would fully pass though eachother. Only the negative case needs to be considered.
+- The quadratic gives two possible solutions, the lesser of these solutions gives the time at which the particles first touch, whereas the greater gives the time at which they would fully pass though each other. Only the negative case needs to be considered.
 
 Normalizing $t$ to the frame time, we check if the time is between $[0,1]$ which would tell us at what percent of the frame the two collided, then move the particles to that location.
 
@@ -176,6 +176,8 @@ for our final partial velocities.
 
 	This allows us to calculate further collisions between other particles considering using $arrow(p)_c$ as our initial position and $arrow(v)_p$ as our initial velocity, and even further it allows us to repeat this entire process all over again until no collisions were found in an iteration, as seen in @pv2, or until $arrow(v)_p$ is low enough. Lastly, regular velocity is still considered, because we don't want a single collision to upright stop a particle. During collisions, we would simply redirect the particle's velocity, and shorten it based on absorption or friction, and only meaningfully shorten the partial velocity based on the distance already traveled: #box[$arrow(p)_c - arrow(p)_i$]. At the beginning of every frame, we would refresh partial velocity to be equal to the regular velocity.
 
+	#colbreak()
+
 	The second optimization was to split the screen space into grids, and arrange the particles into grids. This would allow us, when considering a particle, index into the grids nearby to the particle's own grid and test collisions between only the particles in nearby grids. This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
 ]
@@ -191,7 +193,7 @@ for our final partial velocities.
 	== Individual Sand Grains
 
 	== Sand Grain Collisions
-    General Collisions followed very closely to the given ideal conditions with a few minor changes. The detection for $A<=0, B<=0$ and $C<=0$ had to be changed to small ranges to account for minor floating point errors and there needed to be an overlap condition for the case where one particle was pushed into another. The new overlapping function had the form of a check of  #code[if(c < 0)] which would then impliment a "pushing" function #code[collision.add(correction)]where the correction is half the value in the normal direction of the overlap. This can inadvertently push particles into eachother causing phasing and jittering, but this was generally minimized by the particle settling function. Also, in our implimentation of stationary partcles.
+    General Collisions followed very closely to the given ideal conditions with a few minor changes. The detection for $A<=0, B<=0$ and $C<=0$ had to be changed to small ranges to account for minor floating point errors and there needed to be an overlap condition for the case where one particle was pushed into another. The new overlapping function had the form of a check of  #code[if(c < 0)] which would then implement a "pushing" function #code[collision.add(correction)]where the correction is half the value in the normal direction of the overlap. This can inadvertently push particles into each other causing phasing and jittering, but this was generally minimized by the particle settling function. Also, in our implementation of stationary particles.
 
     == Particle Settling
 
