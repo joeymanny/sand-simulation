@@ -270,7 +270,7 @@ for our final partial velocities.
 	=== FPS related Undefined Behavior
 	An unknown bug would cause our particles to gain substantial velocity when fps was low, which would in turn lower fps, and make these reactions worse until the program crashed. While we never completely solved this bug, we were able to tighten up our code so that these "catalyst" fps drops are rare if not non-existent.
 	== Results
-	DRAFT: this will have our eventual final output, what worked, and what we failed to continue
+	We created a working, somewhat-accurate simulation of sand, which displays to the screen and runs efficiently. The particle simulation is perfect for small numbers of particles, but becomes less stable with a large number of particles that stack. The simulation worked well up to around 300 particles, but became much more unstable with more. The project compiles and runs on multiple targets. The code we created is well-separated into multiple files.
 ]
 
 #divider()
