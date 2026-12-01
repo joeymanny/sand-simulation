@@ -103,29 +103,29 @@
 	#show box: set align()
 
 	== Algorithms
-	
+
 	=== Detecting Collisions
-	
-	The relative position and velocity of the particles is $arrow(p)$ and $arrow(v)$ given by the equations $ arrow(p) = arrow(p)_a - arrow(p)_b $$ arrow(v) = arrow(v)_a - arrow(v)_b $ 
+
+	The relative position and velocity of the particles is $arrow(p)$ and $arrow(v)$ given by the equations $ arrow(p) = arrow(p)_a - arrow(p)_b $$ arrow(v) = arrow(v)_a - arrow(v)_b $
 	where $p(x,y)_a$ is the current position of the first particle as a point, and $v(x,y)_a$ is a vector giving the change in position of the first particle. The equation for the movement of the particles are
 	#align(center)[$|arrow(p) + arrow(v)(t)| = 0$]
-	
-	To give the object a radius we set 
+
+	To give the object a radius we set
 	#align(center)[$|arrow(p) + arrow(v)(t)| = 2r$]
-	
+
 	Then we square both sides to make the quadratic function
 	#align(center)[$(|arrow(p) + arrow(v)(t)|)^2 = 4r^2$]
-	
-	Using the quadratic formula we finally end up with the values 
+
+	Using the quadratic formula we finally end up with the values
 	#align(center)[$A = arrow(v)(t) dot.op arrow(v)(t)$
-	
+
 	$B = 2 times arrow(p) dot.op arrow(v)(t)$
-	
+
 	$C = arrow(p) dot.op arrow(p) - 4r^2$
 	]
-	
+
 	and the quadratic equation solving for time. Some important distinctions are that:
-	
+
 - $B$ gives the speed at which they are moving towards eachother, if $B < 0$ they are approaching eachother, if $B > 0$ they are moving away, and we don't need to check time for collision.
 
 - $C$ gives the overlap between the objects, if $C < 0$ they are overlapping, if $C > 0$ they are not touching, and if $C = 0$ they are currently touching. Each of these need their own special case.
@@ -141,15 +141,26 @@ Once we have the time at which the two particles collide, and the positions that
 To do this, first we have to find the unit normal vector between the two objects with $ arrow(n) = (arrow(p)_a - arrow(p)_b)/(|arrow(p)_a - arrow(p)_b|) $ where $arrow(p)_a$ is the position of the particle after collision, we then apply this velocity to $arrow(v)$ to get a relative normal velocity. This velocity is scaled by $-(1+2epsilon)/2$, the modifier for elasticity, to find $ arrow(I) = -(1+2epsilon)/2 times arrow(n) dot.op arrow(v) $ where I is the impulse, or new velocity. This is then added to the velocities with
 $ arrow(v)_a = arrow(v)_a + arrow(I) $
 $ arrow(v)_b = arrow(v)_b - arrow(I) $
-to get our final velocities, these are then simply scaled down by $1 - t$ to find the remaining values 
+to get our final velocities, these are then simply scaled down by $1 - t$ to find the remaining values
 $ arrow(v)_p_a = arrow(v)_a times (1-t) $
 $ arrow(v)_p_b = arrow(v)_b times (1-t) $
 for our final partial velocities.
 
 === Settling Particles
 
-=== Wall and Floor Collisions
-	
+	=== Wall and Floor Collisions
+	Detecting the collision between a particle and any part of the wall, floor, or ceiling is much easier than any other collision as the wall and floor are assumed to have infinite thickness. No matter how far the velocity of a particle stretches, a simple inequality will always detect it. Particles have radius though, and we don't want half the particle to reach the edge of the screen.
+
+	Let $r$ be the particle radius, $arrow(p)$ be the particle position, $arrow(v)$ be the particle velocity, $W$ be the screen width, and $H$ be the screen height. The truth values $T$, $B$, $L$, and $R$ represent if the particle collided with the top, bottom, left, or right of the screen respectively. Let the final position $arrow(p)_f = arrow(p) + arrow(v)$, and $arrow(p)_f = vec(x, y, delim: "[")$ Therefore:
+
+	$
+		T := y < r \
+		B := y > H - r \
+		L := x < r \
+		R := x > W - r
+	$
+
+	If any of these truth values are true, the particle collided with the screen. If the particle collided with the left or right side of the screen, we just reflect the $x$-component of $arrow(p)_f$. If the particle collided with the right side of the screen, we just reflect the $y$-component of $arrow(p)_f$. Anything after this is just just involves absorption and optimization, such as incorporating "partial velocity," which is mentioned in the next section.
 
 	== Algorithm Optimization
 	We knew from the start that collisions would be calculation-heavy, especially with multiple particles. The naive way to test particle interactions would be to test every particle with every other particle to see if they collide. This method would result in about $n^2$ tests where $n$ is the number of particles, while also sometimes testing the same particles twice.
