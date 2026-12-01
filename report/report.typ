@@ -77,10 +77,10 @@
 	== Structuring
 	Our project relies on SDL3 for drawing to the screen, and it is the main backbone of our project. SDL runs in a loop in which each frame is drawn. The main logic of drawing each frame exists in a function called #code[loop]. #code[loop] returns a boolean to decide when a #code[while] loop should end (which happens whenever the user presses the "x" on the window). In order to have a good separation of concerns and to make divvying up the work easier, we broke the project up into several files. The header files all went into a headers folder while the #code[.cpp] files stayed in the root of #code[src]. @tree_figure shows the directory structure. This structure was especially helpful in reducing conflicts in our git commits. It also divided the project up into smaller parts, so each team member was knowledgeable in the files they worked on making it much easier for us to work independently and asynchronously. #code[math.h] and #code[math.cpp] contain the very important #code[Vec2] class and its implementation. #code[Vec2] is used nearly a hundred times throughout the project. The #code[sand.h] and #code[sand.cpp] files contain implementations for individual sand particles. #code[interactions.h] and #code[interactions.cpp] contain implementations for interactions between more than one sand particle. #code[display.h] and #code[display.cpp] contain implementations for displaying things to the screen.
 
+	#show figure: set align(left)
 	#show box: set align(center)
 	#box[
-		#show box: set align(left)
-		#figure(box( fill: gray.lighten(70%), inset: 0.7em,
+		#figure(
 			par(leading: 3.3pt)[
 				#h(0.3em) sand-simulation\
 				├── bin\
@@ -106,10 +106,11 @@
 				#h(3em)├── main.cpp\
 				#h(3em)├── math.cpp\
 				#h(3em)└── sand.cpp
-			]),
+			],
 			caption: [Our final directory structure.],
 		) <tree_figure>
 	]
+	#show figure: set align(center)
 	#show box: set align(left)
 
 	== Algorithms <algo>
@@ -185,7 +186,7 @@ for our final partial velocities.
 	This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
 
-]
+] 
 #place(float: true, top)[
 	#grid(columns: 2, column-gutter: 2%)[
 		#figure([],
@@ -198,7 +199,7 @@ for our final partial velocities.
 			caption: "Second collision for this frame"
 		) <pv2>
 	]
-]
+] 
 
 #divider()
 
@@ -229,27 +230,16 @@ for our final partial velocities.
 	== Putting Everything Together
 	Everything gets used in the main loop function #code[loop], and it follows a six-step process:
 	1. *Process user input* \ This step just involves a while loop of polling an `SDL_Event` named `e` to see if any user input events need to be handled, like the user closing the window, dragging a slider, or pressing R to reset the simulation.
-	2. *Update sand velocities from acceleration* \ This just loops over all particles and updates the velocity from it. This also shortens the velocity magnitude based on the air resistance value of the air resistance slider. The looping happens through a triple-nested `for`-loop, where it loops over each row, then each column, then each particle inside the cell indexed by the row and column. This also resets `partialVelocity` to equal `velocity`.
-	3. *Calculate and enact collisions* \ This loops over all particles, and then loops over the particles again using the method described in #link(<opt>)[Optimizing Algorithms]. Inside the deepest nest of this loop, it calls `collideParticles()`. After this loop finishes, it adds the pointer to the current particle to a second grid of particles that have already been collision-calculated, so that future particles can test against that particle. The next part of the loop is to test the particle's collision against the screen, which happens exactly as outlined before. Lastly, all of these loops are inside one big loop that runs until there is a single iteration with no collisions.
-	4. *Update the positions of particles* \ The particles positions are updated through `partialVelocity`, rather than regular velocity. The changes also need to be scaled by `dt` ("Delta time") so that particle movements are consistent no matter the FPS. Other than that, this is basic high school physics.
-	5. *Change the grid placements of particles* \ This must happen after all positions have been updated, or else positions will update multiple times per particle. This will change the orderings of the particles in the grids for the gridding optimization.
-	6. *Render* \ By far this is the easiest step. For each particle, render a circle using `circle()` at that position to update the raw pixel data vector, then finally update the screen texture with that data and render that texture.
-
-	The loop itself is contained inside a while loop in the `main()` function, and it is used as the conditional itself. After it runs, some code runs to wait the remaining amount of time required to achieve 60 FPS.
+	2. *Update sand velocities from acceleration* \ This just loops over all particles and updates the velocity
 ]
 
 #divider()
 
 = User Interfacing
 #columns(2)[
-	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us.
-
-	The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$. In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
-
-	One of the major advantages of sliders is they have perfect input validation. Due to the limited range of possible inputs (the slider can be moved left or right, and it stops at the ends) the user cannot possibly input invalid data. This makes the input validation very simple: the only measure we have to take is to stop considering the mouse's movement when it moves too far to the right or left of the slider.
-
-	The sliders are also reasonably flexible. They work with floating point numbers, which can can be cast reasonably into any other number type. The minimum and maximum of the slider simply must be set to the minimum and maximum values of the number type.
-
+	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us. The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$.
+	#colbreak()
+	In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
 ]
 
 #divider()
@@ -260,6 +250,8 @@ for our final partial velocities.
 	== Running
 
 	== Debugging
+	=== Methods
+	Our methods of debugging differed greatly depending on what the issue exactly was, for bugs in the UI generally visual debugging, ie. looking at the screen was good enough, but for the physics simulations we needed a combination of print debugging using #code[SDL_Log()] which is a function analagous to #code[printf()] from C or #code[cout<< ] from C++, real debuggers like _CodeLLDB_ and _gdb_ and visual debugging via showing things on the UI, an example would be printing dots on collision.
 	=== Floating Point Errors
 	One bug which was identified as a problem early, but stayed through the project throughout was trying to find when a value is exactly zero. A seemily simple thing that can fail if not given a tolerence, we had to change a lot of our code to accomodate these errors.
 	=== Unit Vector
