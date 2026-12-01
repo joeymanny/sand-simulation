@@ -1,4 +1,5 @@
 #let code = content => box(text(font: "DejaVu Sans Mono", size: 0.8em)[#content])
+#let inline_code = content => text(font: "DejaVu Sans Mono", size: 0.8em)[#content]
 
 #set document(
 	title: "Unnamed Sand Simulation",
@@ -220,7 +221,9 @@ for our final partial velocities.
 
 = User Interfacing
 #columns(2)[
-	#lorem(180)
+	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us. The sliders are simply a rectangle with a circle overlaid on it at a certain position along its width. The #code[Slider] class contains #code[int xPos], #code[int yPos], #code[float minVal], #code[float maxVal], #code[float value], and #code[char label]. The #code[xPos] and #code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #code[value] will place the circle of the slider. For example, if a slider has a #code[minVal] of $100$ and a #code[maxVal] of $200$, moving the slider's circle to middle of the slider indicates a #code[value] of $150$.
+	#colbreak()
+	In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #code[minVal] from the #code[value] and #code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
 ]
 
 = Testing and Results
