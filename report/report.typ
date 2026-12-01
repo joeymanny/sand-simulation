@@ -14,6 +14,8 @@
 #show title: set text(size: 24pt)
 #show title: set block(below: 0.8em)
 
+#show heading.where(level: 1): underline
+
 #align(center + horizon)[
 	#title()
 
@@ -203,6 +205,8 @@ for our final partial velocities.
 		Each sand grain object also has member values #code[stationary], #code[comfortablyStationary], #code[stationaryParticleCollided], and lastly #code[identifier]. The first three control particle settling and are more explained in the #link(<settling>)[Particle Settling] section. The last one assigns a unique number to each particle so that collisions don't test the exact same particle as particles a and b.
 
 		These #code[SandGrain] objects are stored in a three-dimensional vector wrapper class #code[SandGrid]. This is the grid mentioned at the last paragraph of #link(<opt>)[Algorithm Optimizations]. The first layer of this vector is the rows, the second layer is the columns, and the third layer represents a cell that holds the #code[SandGrain]s.
+
+		Of course, the member functions described for #code[SandGrain] are not the only member functions. The other ones are either described somewhere else or are just trivial. in the end, #code[SandGrain] makes it incredibly easy to keep track of particle states, and allows us to have multiple particles without having incredibly messy code.
 
 	== Sand Grain Collisions <coll>
     General Collisions followed very closely to the given ideal conditions with a few minor changes. The detection for $A<=0, B<=0$ and $C<=0$ had to be changed to small ranges to account for minor floating point errors and there needed to be an overlap condition for the case where one particle was pushed into another. The new overlapping function had the form of a check of  #code[if(c < 0)] which would then impliment a "pushing" function #code[collision.add(correction)]where the correction is half the value in the normal direction of the overlap. This can inadvertently push particles into eachother causing phasing and jittering, but this was generally minimized by the particle settling function. Also, in our implimentation of stationary particles we needed to add a check for being fully or partially stationary, which was a simple binary #code[if] statement.
