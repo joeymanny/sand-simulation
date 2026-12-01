@@ -231,7 +231,11 @@ for our final partial velocities.
 	Everything gets used in the main loop function #code[loop], and it follows a six-step process:
 	1. *Process user input* \ This step just involves a while loop of polling an `SDL_Event` named `e` to see if any user input events need to be handled, like the user closing the window, dragging a slider, or pressing R to reset the simulation.
 	2. *Update sand velocities from acceleration* \ This just loops over all particles and updates the velocity
-	3. *Calculate and enact collisions* \ This loops over all particles, and then loops over the particles again using the method described in #link(<opt>)[Optimizing Algorithms]. Inside the deepest nest of this loop, it calls `collideParticles()`. After this loop finishes, it adds the pointer to the current particle to a second grid of particles that have already been collision-calculated, so that future particles can test against that particle. The next part of the loop is to test the particle's collision against the screen, which happens exactly as outlined before. Lastly, all of these loops are inside one big loop that runs until there is a single iteration with no collisions.
+	3. *Calculate and enact collisions* \ This loops over all particles, and then loops over the particles again using the method described in #link(<opt>)[Optimizing Algorithms]. Inside the deepest nest of this loop, it calls `collideParticles()`. After this loop finishes, it adds the pointer to the current particle to a second grid of particles that have already been collision-calculated, so that future particles can test against that
+
+	#colbreak()
+
+	#list(marker: hide[4.])[particle. The next part of the loop is to test the particle's collision against the screen, which happens exactly as outlined before. Lastly, all of these loops are inside one big loop that runs until there is a single iteration with no collisions.]
 	4. *Update the positions of particles* \ The particles positions are updated through `partialVelocity`, rather than regular velocity. The changes also need to be scaled by `dt` ("Delta time") so that particle movements are consistent no matter the FPS. Other than that, this is basic high school physics.
 	5. *Change the grid placements of particles* \ This must happen after all positions have been updated, or else positions will update multiple times per particle. This will change the orderings of the particles in the grids for the gridding optimization.
 	6. *Render* \ By far this is the easiest step. For each particle, render a circle using `circle()` at that position to update the raw pixel data vector, then finally update the screen texture with that data and render that texture.
@@ -245,7 +249,11 @@ for our final partial velocities.
 #columns(2)[
 	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us.
 
-	The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$. In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
+	The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$. In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the
+
+	#colbreak()
+
+	circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
 
 	One of the major advantages of sliders is they have perfect input validation. Due to the limited range of possible inputs (the slider can be moved left or right, and it stops at the ends) the user cannot possibly input invalid data. This makes the input validation very simple: the only measure we have to take is to stop considering the mouse's movement when it moves too far to the right or left of the slider.
 
@@ -278,44 +286,5 @@ for our final partial velocities.
 	We created a working, somewhat-accurate simulation of sand, which displays to the screen and runs efficiently. The particle simulation is perfect for small numbers of particles, but becomes less stable with a large number of particles that stack. The simulation worked well up to around 300 particles, but became much more unstable with more. The project compiles and runs on multiple targets. The code we created is well-separated into multiple files.
 ]
 
-#divider()
-
 = Conclusions
 	While the project was not a "success" by technicality, as a group we learned many skills which will almost certainly be useful for future projects. None of us had used git as a means of collaboration before this project, amd now we are all semi-proficient with at least the basics. We also learned many common issues in code, such as our bugs mainly stemming from dividing by zero, off-by-one errors, out of bounds indexing, floating point errors, and other undefined behavior which we will later be able to implement in other coding projects.
-
-
-
-#divider()
-
-Key Elements to Include in Your Report:
-Typically, the project report include the following sections. You may customize them as per your
-project.
-1. Title Page:
-	- Include the project title, your name, course code (A201), and submission date.
-2. Introduction:
-	- Briefly describe the problem your program solves.
-	- State the objectives and purpose of the project.
-3. Problem Statement:
-	- Clearly define the problem or task your program addresses.
-	- Explain any constraints or requirements.
-4. Design and Methodology:
-	- Describe the overall design of your program (e.g., functions, algorithms).
-	- Include flowcharts, pseudocode, or diagrams if applicable.
-	- Explain the logic and structure of your code.
-5. Implementation:
-	- Provide a detailed explanation of how you implemented the solution in C++.
-	- Highlight key parts of your code (e.g., functions, loops, data structures).
-	- Mention any libraries or tools used.
-6. Testing and Results:
-	- Describe how you tested your program (e.g., test cases, inputs, and outputs).
-	- Include screenshots or examples of the program’s output.
-	- Discuss any challenges or bugs you encountered and how you resolved them.
-7. Conclusion:
-	- Summarize the outcomes of your project.
-	- Reflect on what you learned and any improvements that could be made.
-8. References:
-	- List any resources, textbooks, or online materials you used for the project.
-	Additional Tips:
-	- Use clear and concise language.
-	- Include code snippets where necessary but avoid pasting the entire code into the report. Instead, provide the full code in an appendix or as a separate file.
-	- Use proper formatting (e.g., headings, bullet points, and consistent font styles).
