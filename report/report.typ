@@ -171,16 +171,15 @@ for our final partial velocities.
 		image("partialvelocity1.png"),
 		caption: "Partial velocity visualized."
 	) <pv1>
-	#colbreak()
+	#figure(
+		image("partialvelocity2.png"),
+		caption: "Second collision for this frame"
+	) <pv2>
 
 	This allows us to calculate further collisions between other particles considering using $arrow(p)_c$ as our initial position and $arrow(v)_p$ as our initial velocity, and even further it allows us to repeat this entire process all over again until no collisions were found in an iteration, or until $arrow(v)_p$ is low enough. Lastly, regular velocity is still considered, because we don't want a single collision to upright stop a particle. During collisions, we would simply redirect the particle's velocity, and shorten it based on absorption or friction, and only meaningfully shorten the partial velocity. At the beginning of every frame, we would refresh partial velocity to be equal to the regular velocity.
 
 	The second optimization was to split the screen space into grids, and arrange the particles into grids. This would allow us, when considering a particle, index into the grids nearby to the particle's own grid and test collisions between only the particles in nearby grids. This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
-	#figure(
-		image("partialvelocity2.png"),
-		caption: "Second collision for this frame"
-	) <pv2>
 ]
 
 = Implementation
