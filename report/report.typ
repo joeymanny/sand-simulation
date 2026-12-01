@@ -68,6 +68,8 @@
 = Introduction
 	The project helps solve the problem of accurately simulating sand particles with a computer. This could serve a practical purpose, but more realistically it is simply entertaining to watch. This project aims to create an accurate, performant simulation of sand particles falling and piling in the middle of the screen, in a fashion reminiscent of an hourglass. We didn't want this to be a command-line project, we wanted to open a window and display our simulation to it. We also wanted the program to be reasonably user-friendly, i.e. no command-line knowledge required.
 
+#divider()
+
 = Design and Methodology
 
 #columns(2)[
@@ -169,6 +171,7 @@ for our final partial velocities.
 
 	If any of these truth values are true, the particle collided with the screen. If the particle collided with the left or right side of the screen, we just reflect the $x$-component of $arrow(p)_f$. If the particle collided with the right side of the screen, we just reflect the $y$-component of $arrow(p)_f$. Anything after this is just just involves absorption and optimization, such as incorporating "partial velocity," which is mentioned in the next section.
 
+
 	== Algorithm Optimization <opt>
 	We knew from the start that collisions would be calculation-heavy, especially with multiple particles. The naive way to test particle interactions would be to test every particle with every other particle to see if they collide. This method would result in about $n^2$ tests where $n$ is the number of particles, while also sometimes testing the same particles twice.
 
@@ -185,11 +188,28 @@ for our final partial velocities.
 
 	This allows us to calculate further collisions between other particles considering using $arrow(p)_c$ as our initial position and $arrow(v)_p$ as our initial velocity, and even further it allows us to repeat this entire process all over again until no collisions were found in an iteration, or until $arrow(v)_p$ is low enough. Lastly, regular velocity is still considered, because we don't want a single collision to upright stop a particle. During collisions, we would simply redirect the particle's velocity, and shorten it based on absorption or friction, and only meaningfully shorten the partial velocity. At the beginning of every frame, we would refresh partial velocity to be equal to the regular velocity.
 
+	The second optimization was to split the screen space into grids, and arrange the particles into grids. This would allow us, when considering a particle, index into the grids nearby to the particle's own grid and test collisions between only the particles in nearby grids.
+
 	#colbreak()
 
-	The second optimization was to split the screen space into grids, and arrange the particles into grids. This would allow us, when considering a particle, index into the grids nearby to the particle's own grid and test collisions between only the particles in nearby grids. This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
+	This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
 ]
+#place(float: true, top)[
+	#grid(columns: 2, column-gutter: 2%)[
+		#figure(
+			image("partialvelocity1.png"),
+			caption: "Partial velocity visualized."
+		) <pv1>
+	][
+		#figure(
+			image("partialvelocity2.png"),
+			caption: "Second collision for this frame"
+		) <pv2>
+	]
+]
+
+#divider()
 
 = Implementation
 #columns(2)[
@@ -219,12 +239,16 @@ for our final partial velocities.
 	== Putting Everything Together
 ]
 
+#divider()
+
 = User Interfacing
 #columns(2)[
 	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us. The sliders are simply a rectangle with a circle overlaid on it at a certain position along its width. The #code[Slider] class contains #code[int xPos], #code[int yPos], #code[float minVal], #code[float maxVal], #code[float value], and #code[char label]. The #code[xPos] and #code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #code[value] will place the circle of the slider. For example, if a slider has a #code[minVal] of $100$ and a #code[maxVal] of $200$, moving the slider's circle to middle of the slider indicates a #code[value] of $150$.
 	#colbreak()
 	In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #code[minVal] from the #code[value] and #code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
 ]
+
+#divider()
 
 = Testing and Results
 #columns(2)[
@@ -236,6 +260,8 @@ for our final partial velocities.
 	== Results
 	DRAFT: this will have our eventual final output, what worked, and what we failed to continue
 ]
+
+#divider()
 
 = Conclusions
 #columns(2)[
