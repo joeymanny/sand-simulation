@@ -77,10 +77,10 @@
 	== Structuring
 	Our project relies on SDL3 for drawing to the screen, and it is the main backbone of our project. SDL runs in a loop in which each frame is drawn. The main logic of drawing each frame exists in a function called #code[loop]. #code[loop] returns a boolean to decide when a #code[while] loop should end (which happens whenever the user presses the "x" on the window). In order to have a good separation of concerns and to make divvying up the work easier, we broke the project up into several files. The header files all went into a headers folder while the #code[.cpp] files stayed in the root of #code[src]. @tree_figure shows the directory structure. This structure was especially helpful in reducing conflicts in our git commits. It also divided the project up into smaller parts, so each team member was knowledgeable in the files they worked on making it much easier for us to work independently and asynchronously. #code[math.h] and #code[math.cpp] contain the very important #code[Vec2] class and its implementation. #code[Vec2] is used nearly a hundred times throughout the project. The #code[sand.h] and #code[sand.cpp] files contain implementations for individual sand particles. #code[interactions.h] and #code[interactions.cpp] contain implementations for interactions between more than one sand particle. #code[display.h] and #code[display.cpp] contain implementations for displaying things to the screen.
 
-	#show figure: set align(left)
 	#show box: set align(center)
 	#box[
-		#figure(
+		#show box: set align(left)
+		#figure(box( fill: gray.lighten(70%), inset: 0.7em,
 			par(leading: 3.3pt)[
 				#h(0.3em) sand-simulation\
 				├── bin\
@@ -106,11 +106,10 @@
 				#h(3em)├── main.cpp\
 				#h(3em)├── math.cpp\
 				#h(3em)└── sand.cpp
-			],
+			]),
 			caption: [Our final directory structure.],
 		) <tree_figure>
 	]
-	#show figure: set align(center)
 	#show box: set align(left)
 
 	== Algorithms <algo>
@@ -243,9 +242,14 @@ for our final partial velocities.
 
 = User Interfacing
 #columns(2)[
-	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us. The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$.
-	#colbreak()
-	In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
+	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us.
+
+	The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$. In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
+
+	One of the major advantages of sliders is they have perfect input validation. Due to the limited range of possible inputs (the slider can be moved left or right, and it stops at the ends) the user cannot possibly input invalid data. This makes the input validation very simple: the only measure we have to take is to stop considering the mouse's movement when it moves too far to the right or left of the slider.
+
+	The sliders are also reasonably flexible. They work with floating point numbers, which can can be cast reasonably into any other number type. The minimum and maximum of the slider simply must be set to the minimum and maximum values of the number type.
+	
 ]
 
 #divider()
