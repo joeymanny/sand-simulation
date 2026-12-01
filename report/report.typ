@@ -146,8 +146,6 @@ $ arrow(v)_p_a = arrow(v)_a times (1-t) $
 $ arrow(v)_p_b = arrow(v)_b times (1-t) $
 for our final partial velocities.
 
-=== Settling Particles
-
 	=== Wall and Floor Collisions
 	Detecting the collision between a particle and any part of the wall, floor, or ceiling is much easier than any other collision as the wall and floor are assumed to have infinite thickness. No matter how far the velocity of a particle stretches, a simple inequality will always detect it. Particles have radius though, and we don't want half the particle to reach the edge of the screen.
 
@@ -193,6 +191,10 @@ for our final partial velocities.
 	== Individual Sand Grains
 
 	== Sand Grain Collisions
+    General Collisions followed very closely to the given ideal conditions with a few minor changes. The detection for $A<=0, B<=0$ and $C<=0$ had to be changed to small ranges to account for minor floating point errors and there needed to be an overlap condition for the case where one particle was pushed into another. The new overlapping function had the form of a check of  #code[if(c < 0)] which would then impliment a "pushing" function #code[collision.add(correction)]where the correction is half the value in the normal direction of the overlap. This can inadvertently push particles into eachother causing phasing and jittering, but this was generally minimized by the particle settling function. Also, in our implimentation of stationary partcles.
+
+    == Particle Settling
+
 
 	== Putting Everything Together
 ]
