@@ -186,7 +186,7 @@ for our final partial velocities.
 	This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
 
-]
+] 
 #place(float: true, top)[
 	#grid(columns: 2, column-gutter: 2%)[
 		#figure(
@@ -199,7 +199,7 @@ for our final partial velocities.
 			caption: "Second collision for this frame"
 		) <pv2>
 	]
-]
+] 
 
 #divider()
 
@@ -250,7 +250,16 @@ for our final partial velocities.
 	== Running
 
 	== Debugging
-
+	=== Floating Point Errors
+	One bug which was identified as a problem early, but stayed through the project throughout was trying to find when a value is exactly zero. A seemily simple thing that can fail if not given a tolerence, we had to change a lot of our code to accomodate these errors.
+	=== Unit Vector
+	One large bug that we did not solve until the end of the project was out unit vector calculation for the Vec2 class. In the code #code[.unit()] the only calculation was #code[a.x() / a.magnitude()] which did not include the option for if the particles were in the same position. While this was incredibly rare, there were times up until the final days where our project would just crash without a seeming reason, this was that reason.
+	=== Collision Interactions
+	Interactions between the wall and particle collisions were very difficult to debug because two seemily incompatable things had to be true: we both needed the particles to be able to move freely and "settle" into the most ideal positions, and we needed the walls collision to have priority, so that particles could not phase through the walls. Our final solution was to limit the ammount of "settling" which a particle could do, leaving part of the bug but eliminating the crashes.
+	=== Particle Phasing
+	Because we were modifying position instead of velocity when moving overlapping particles (to stop particles from gaining near $inf$ velocity) particles had the ability to "correct" inside of another particle. This was solved by the settling program #code[settleCollisions()].
+	=== FPS related Undefined Behavior
+	An unknown bug would cause our particles to gain substantial velocity when fps was low, which would in turn lower fps, and make these reactions worse until the program crashed. While we never completely solved this bug, we were able to tighten up our code so that these "catalyst" fps drops are rare if not non-existent.
 	== Results
 	DRAFT: this will have our eventual final output, what worked, and what we failed to continue
 ]
