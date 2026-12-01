@@ -147,8 +147,19 @@ To do this, first we have to find the normal vector between the two objects with
 
 === Settling Particles
 
-=== Wall and Floor Collisions
+	=== Wall and Floor Collisions
+	Detecting the collision between a particle and any part of the wall, floor, or ceiling is much easier than any other collision as the wall and floor are assumed to have infinite thickness. No matter how far the velocity of a particle stretches, a simple inequality will always detect it. Particles have radius though, and we don't want half the particle to reach the edge of the screen.
 
+	Let $r$ be the particle radius, $arrow(p)$ be the particle position, $arrow(v)$ be the particle velocity, $W$ be the screen width, and $H$ be the screen height. The truth values $T$, $B$, $L$, and $R$ represent if the particle collided with the top, bottom, left, or right of the screen respectively. Let the final position $arrow(p)_f = arrow(p) + arrow(v)$, and $arrow(p)_f = vec(x, y, delim: "[")$ Therefore:
+
+	$
+		T := y < r \
+		B := y > H - r \
+		L := x < r \
+		R := x > W - r
+	$
+
+	If any of these truth values are true, the particle collided with the screen. If the particle collided with the left or right side of the screen, we just reflect the $x$-component of $arrow(p)_f$. If the particle collided with the right side of the screen, we just reflect the $y$-component of $arrow(p)_f$. Anything after this is just just involves absorption and optimization, such as incorporating "partial velocity," which is mentioned in the next section.
 
 	== Algorithm Optimization
 	We knew from the start that collisions would be calculation-heavy, especially with multiple particles. The naive way to test particle interactions would be to test every particle with every other particle to see if they collide. This method would result in about $n^2$ tests where $n$ is the number of particles, while also sometimes testing the same particles twice.
