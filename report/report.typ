@@ -194,7 +194,8 @@ for our final partial velocities.
 
 	This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
-]
+
+] /*
 #place(float: true, top)[
 	#grid(columns: 2, column-gutter: 2%)[
 		#figure(
@@ -208,6 +209,7 @@ for our final partial velocities.
 		) <pv2>
 	]
 ]
+*/
 
 #divider()
 
@@ -264,9 +266,7 @@ for our final partial velocities.
 #divider()
 
 = Conclusions
-#columns(2)[
-	#lorem(500)
-]
+	While the project was not a "success" by technicality, as a group we learned many skills which will almost certainly be useful for future projects. None of us had used git as a means of collaboration before this project, amd now we are all semi-proficient with at least the basics. We also learned many common issues in code, such as our bugs mainly stemming from dividing by zero, off-by-one errors, out of bounds indexing, floating point errors, and other undefined behavior which we will later be able to impliment in other coding projects.
 
 
 
