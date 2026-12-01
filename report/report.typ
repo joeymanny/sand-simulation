@@ -186,7 +186,7 @@ for our final partial velocities.
 	This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
 
-] 
+]
 #place(float: true, top)[
 	#grid(columns: 2, column-gutter: 2%)[
 		#figure(
@@ -199,7 +199,7 @@ for our final partial velocities.
 			caption: "Second collision for this frame"
 		) <pv2>
 	]
-] 
+]
 
 #divider()
 
@@ -237,9 +237,14 @@ for our final partial velocities.
 
 = User Interfacing
 #columns(2)[
-	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us. The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$.
-	#colbreak()
-	In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
+	Allowing the user to communicate their desires is an important part of the program, and is done primarily via sliders. Sliders were chosen because of their versatility, ease of use, and relative ease of implementation with the tools available to us.
+
+	The sliders are simply a rectangle with a circle placed overtop it at a certain position along its width. The #inline_code[Slider] class contains #inline_code[int xPos], #inline_code[int yPos], #inline_code[float minVal], #inline_code[float maxVal], #inline_code[float value], and #inline_code[char label]. The #inline_code[xPos] and #inline_code[yPos] give the position of the upper left corner of the slider and is used when drawing the slider and determining if a click is within the circle of the slider. The min and max values determine how far along the slider a certain value of #inline_code[value] will place the circle of the slider. For example, if a slider has a #inline_code[minVal] of $100$ and a #inline_code[maxVal] of $200$, moving the slider's circle to the middle of the slider indicates a #inline_code[value] of $150$. In several places we want to know the value of the slider as a percentage, which we get from the expression #inline_code[(value - minVal) / (maxVal - minVal)]. By subtracting #inline_code[minVal] from the #inline_code[value] and #inline_code[maxVal] we are able to compare them as a ratio, by dividing them. This gives us a value in the range $[0, 1]$, which is useful for various scaling operations and is effectively the percentage along the range #inline_code[value] is. For example, when deciding where to place the circle of the slider in the x direction we use the expression #inline_code[xPos + (SLIDER_WIDTH \* (value - minVal) / (maxVal - minVal))]. This takes the "percentage" term, scales it by the width of the slider, and displaces it by the x position of the slider. This means if the slider is $50%$ full, it will place the circle half of the slider's width to the right of the slider's position.
+
+	One of the major advantages of sliders is they have perfect input validation. Due to the limited range of possible inputs (the slider can be moved left or right, and it stops at the ends) the user cannot possibly input invalid data. This makes the input validation very simple: the only measure we have to take is to stop considering the mouse's movement when it moves too far to the right or left of the slider.
+
+	The sliders are also reasonably flexible. They work with floating point numbers, which can can be cast reasonably into any other number type. The minimum and maximum of the slider simply must be set to the minimum and maximum values of the number type.
+
 ]
 
 #divider()
@@ -248,6 +253,8 @@ for our final partial velocities.
 #columns(2)[
 	#v(0.2cm)
 	== Running
+	To compile the program, we used the Clang compiler. Since we are using SDL3, we need to install the library itself on our machine and tell Clang to tell the linker to link against SDL3 using the `-lSDL3` flag. All three of us compiled under Linux, so the installing and compiling part was streamlined, especially with June creating a Makefile to automate the command-line flags. Under Linux, since this program is dynamically linked, SDL3 would need to be installed on the end user's machine, although people using Linux would likely know how to use their package manager, especially when installing and/or compiling a project like this.
+	Unfortunately, Microsoft Windows is a thing. We did not want to touch Windows with our bare hands, so we touched it with a ten-foot pole by cross-compiling from Linux to Windows. We did not want a Windows end-user to need to carry a large DLL file everywhere the program is, so June decided to go through the effort of statically compiling the SDL3 library to statically compile our program. This allows the Windows binary to be truly portable. The methods of this static compilation were made simple through the Makefile.
 
 	== Debugging
 	=== Methods
