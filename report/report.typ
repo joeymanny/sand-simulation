@@ -227,8 +227,10 @@ for our final partial velocities.
     == Particle Settling <settling>
     Full particle settling was a function that was not exepcted to be necessary, given that in the real world it arises naturally from base principals. Unfortunately we found that in our code the collisions were inconsistant,especially when stacked, that a dedicated function was warrented. The settling function works by finding the positions and velocities of all particles after all collision calculations had been done, and normalizing their positions. It does this by finding the ammount inside an object each particle was, then moving it out but only by a percent, then, iterated multiple times, this allows each particle to find a normal "middle" to each of the surrounding objects this is then done in a seperate step to all grids adjacent to the particle. When this is done over all particles, it allows the program to find an ideal state at which the particles will be most at rest.
 
-
 	== Putting Everything Together
+	Everything gets used in the main loop function #code[loop], and it follows a six-step process:
+	1. *Process user input* \ This step just involves a while loop of polling an `SDL_Event` named `e` to see if any user input events need to be handled, like the user closing the window, dragging a slider, or pressing R to reset the simulation.
+	2. *Update sand velocities from acceleration* \ This just loops over all particles and updates the velocity
 ]
 
 #divider()
