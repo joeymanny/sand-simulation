@@ -189,13 +189,13 @@ for our final partial velocities.
 ] 
 #place(float: true, top)[
 	#grid(columns: 2, column-gutter: 2%)[
-		#figure(
-			image("partialvelocity1.png"),
+		#figure([],
+			// image("partialvelocity1.png"),
 			caption: "Partial velocity visualized."
 		) <pv1>
 	][
-		#figure(
-			image("partialvelocity2.png"),
+		#figure([],
+			// image("partialvelocity2.png"),
 			caption: "Second collision for this frame"
 		) <pv2>
 	]
