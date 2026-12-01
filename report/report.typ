@@ -230,7 +230,13 @@ for our final partial velocities.
 	== Putting Everything Together
 	Everything gets used in the main loop function #code[loop], and it follows a six-step process:
 	1. *Process user input* \ This step just involves a while loop of polling an `SDL_Event` named `e` to see if any user input events need to be handled, like the user closing the window, dragging a slider, or pressing R to reset the simulation.
-	2. *Update sand velocities from acceleration* \ This just loops over all particles and updates the velocity
+	2. *Update sand velocities from acceleration* \ This just loops over all particles and updates the velocity from it. This also shortens the velocity magnitude based on the air resistance value of the air resistance slider. The looping happens through a triple-nested `for`-loop, where it loops over each row, then each column, then each particle inside the cell indexed by the row and column. This also resets `partialVelocity` to equal `velocity`.
+	3. *Calculate and enact collisions* \ This loops over all particles, and then loops over the particles again using the method described in #link(<opt>)[Optimizing Algorithms]. Inside the deepest nest of this loop, it calls `collideParticles()`. After this loop finishes, it adds the pointer to the current particle to a second grid of particles that have already been collision-calculated, so that future particles can test against that particle. The next part of the loop is to test the particle's collision against the screen, which happens exactly as outlined before. Lastly, all of these loops are inside one big loop that runs until there is a single iteration with no collisions.
+	4. *Update the positions of particles* \ The particles positions are updated through `partialVelocity`, rather than regular velocity. The changes also need to be scaled by `dt` ("Delta time") so that particle movements are consistent no matter the FPS. Other than that, this is basic high school physics.
+	5. *Change the grid placements of particles* \ This must happen after all positions have been updated, or else positions will update multiple times per particle. This will change the orderings of the particles in the grids for the gridding optimization.
+	6. *Render* \ By far this is the easiest step. For each particle, render a circle using `circle()` at that position to update the raw pixel data vector, then finally update the screen texture with that data and render that texture.
+
+	The loop itself is contained inside a while loop in the `main()` function, and it is used as the conditional itself. After it runs, some code runs to wait the remaining amount of time required to achieve 60 FPS.
 ]
 
 #divider()
