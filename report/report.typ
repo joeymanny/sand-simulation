@@ -200,7 +200,7 @@ for our final partial velocities.
 	== Individual Sand Grains
 		Each sand grain is stored as a #code[SandGrain] object. Every sand grain has #code[Vec2] variables #code[position], #code[frameStartPosition], #code[velocity], and #code[partialVelocity]. Most of these are self-explanatory assuming you read through the #link(<algo>)[Algorithms] section. The new introduction here is #code[frameStartPosition], which is the position of a particle at the start of a frame and is used in #link(<settling>)[Particle Settling]. These fields cannot be directly modified outside of the #code[SandGrain] class, they are only modifiable through public functions like #code[updateVelocity()] or friend functions like #code[collideParticles()] talked about in #link(<coll>)[Sand Grain Collisions], and can only be obtained through getter functions like #code[getVelocity()].
 
-		Each sand grain object also has member values #code[stationary], #code[comfortablyStationary], #code[stationaryParticleCollided], and also #code[identifier]. The first three control particle settling and are more explained in the #link(<settling>)[Particle Settling] section. The last one assigns a unique number to each particle so that collisions don't test the exact same particle as particles a and b.
+		Each sand grain object also has member values #code[stationary], #code[comfortablyStationary], #code[stationaryParticleCollided], and lastly #code[identifier]. The first three control particle settling and are more explained in the #link(<settling>)[Particle Settling] section. The last one assigns a unique number to each particle so that collisions don't test the exact same particle as particles a and b.
 
 		These #code[SandGrain] objects are stored in a three-dimensional vector wrapper class #code[SandGrid]. This is the grid mentioned at the last paragraph of #link(<opt>)[Algorithm Optimizations]. The first layer of this vector is the rows, the second layer is the columns, and the third layer represents a cell that holds the #code[SandGrain]s.
 
@@ -221,7 +221,13 @@ for our final partial velocities.
 
 = Testing and Results
 #columns(2)[
-	#lorem(500)
+	#v(0.2cm)
+	== Running
+
+	== Debugging
+
+	== Results
+	DRAFT: this will have our eventual final output, what worked, and what we failed to continue
 ]
 
 = Conclusions
