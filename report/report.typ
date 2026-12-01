@@ -195,6 +195,10 @@ for our final partial velocities.
 	== Sand Grain Collisions
 
 	== Putting Everything Together
+
+	=== The Main Loop
+
+	=== Last-Minute Addition: Settling Particles
 ]
 
 = User Interfacing
