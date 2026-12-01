@@ -99,8 +99,8 @@
 			caption: [Our final directory structure.],
 		) <tree_figure>
 	]
-	#show figure: set align()
-	#show box: set align()
+	#show figure: set align(center)
+	#show box: set align(left)
 
 	== Algorithms
 
@@ -165,9 +165,22 @@ for our final partial velocities.
 	== Algorithm Optimization
 	We knew from the start that collisions would be calculation-heavy, especially with multiple particles. The naive way to test particle interactions would be to test every particle with every other particle to see if they collide. This method would result in about $n^2$ tests where $n$ is the number of particles, while also sometimes testing the same particles twice.
 
-	The first optimization we used was to test two particles' interactions, then each iteration add one particle to test with the particles that have already been tested. This would result in no repeat tests, and an algorithm that performs $binom(n, 2)$ tests. This method would require some sort of new trajectory however, because what if two particles collided and then the third particle we test also collides with one of the first two? This is where June came up with "Partial Velocity." Lets say a particle has initial position $arrow(p)_i$ and initial velocity $arrow(v)_i$. Lets say a collision happens with said particle and another obstacle particle when the first particle is at position $arrow(p)_c$. Normally what you would do is redirect the velocity because of the collision, creating a new velocity $arrow(v)_p$, and update the particle's final position to $arrow(p)_f$ by doing $arrow(p)_c + arrow(v)_p$. We call "Partial Velocity" the $arrow(v)_p$ vector, and what we do instead is assign $arrow(v)_p$ as a member value of the sand particle, and update its position to $arrow(p)_c$. This allows us to calculate further collisions between other particles considering using $arrow(p)_c$ as our initial position and $arrow(v)_p$ as our initial velocity, and even further it allows us to repeat this entire process all over again until no collisions were found in an iteration, or until $arrow(v)_p$ is low enough. Lastly, regular velocity is still considered, because we don't want a single collision to upright stop a particle. During collisions, we would simply redirect the particle's velocity, and shorten it based on absorption or friction, and only meaningfully shorten the partial velocity. At the beginning of every frame, we would refresh partial velocity to be equal to the regular velocity.
+	The first optimization we used was to test two particles' interactions, then each iteration adds one particle to test with the particles that have already been tested. This would result in no repeat tests, and an algorithm that performs $binom(n, 2)$ tests. This method would require some sort of new trajectory however, because what if two particles collided and then the third particle we test also collides with one of the first two? This is where June came up with "Partial Velocity." Lets say a particle has initial position $arrow(p)_i$ and initial velocity $arrow(v)_i$. Lets say a collision happens with said particle and another obstacle particle when the first particle is at position $arrow(p)_c$. Normally what you would do is redirect the velocity because of the collision, creating a new velocity $arrow(v)_p$, and update the particle's final position to $arrow(p)_f$ by doing $arrow(p)_c + arrow(v)_p$. We call "Partial Velocity" the $arrow(v)_p$ vector, and what we do instead is assign $arrow(v)_p$ as a member value of the sand particle, and update its position to $arrow(p)_c$.
+
+	#figure(
+		image("partialvelocity1.png"),
+		caption: "Partial velocity visualized."
+	) <pv1>
+	#colbreak()
+
+	This allows us to calculate further collisions between other particles considering using $arrow(p)_c$ as our initial position and $arrow(v)_p$ as our initial velocity, and even further it allows us to repeat this entire process all over again until no collisions were found in an iteration, or until $arrow(v)_p$ is low enough. Lastly, regular velocity is still considered, because we don't want a single collision to upright stop a particle. During collisions, we would simply redirect the particle's velocity, and shorten it based on absorption or friction, and only meaningfully shorten the partial velocity. At the beginning of every frame, we would refresh partial velocity to be equal to the regular velocity.
 
 	The second optimization was to split the screen space into grids, and arrange the particles into grids. This would allow us, when considering a particle, index into the grids nearby to the particle's own grid and test collisions between only the particles in nearby grids. This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
+
+	#figure(
+		image("partialvelocity2.png"),
+		caption: "Second collision for this frame"
+	) <pv2>
 ]
 
 = Implementation
