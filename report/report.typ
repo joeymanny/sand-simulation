@@ -197,6 +197,10 @@ for our final partial velocities.
 
 
 	== Putting Everything Together
+
+	=== The Main Loop
+
+	=== Last-Minute Addition: Settling Particles
 ]
 
 = User Interfacing
