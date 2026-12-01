@@ -105,15 +105,10 @@
 	== Algorithms
 
 	=== Detecting Collisions
-<<<<<<< HEAD
-	
-	The relative position and velocity of the 
-	
-	the equation for the motion of a particle is
-=======
 
-	The equation for the motion of a particle is
->>>>>>> 1d0bac0d57b34268d6eca1bfb0d855059e9c8005
+	The relative position and velocity of the
+
+	the equation for the motion of a particle is
 	#align(center)[$|arrow(p) + arrow(v)(t)| = 0$]
 
 	where $p(x,y)$ is the current position of the particle as a point, and $v(x,y)dot.op t$ is a is a vector giving the change in position.
@@ -144,15 +139,11 @@ Normalizing $t$ to the frame time, we check if the time is between $[0,1]$ which
 
 === Particle Collisions
 
-<<<<<<< HEAD
 Once we have the time at which the two particles collide, and the positions that they will be at that time, we can find the velocity vector by reflecting, then simply scale down the velocity by the remaining time left in the frame to find the partial velocity.
 
-To do this, first we have to find the normal vector between the two objects with 
+To do this, first we have to find the normal vector between the two objects with
 
 #align(center)[$arrow(p)_x $]
-=======
-Once we have the time at which the two particles collide, and the positions that they will be at that time, we can find the velocity vector by reflecting, then simply scale down
->>>>>>> 1d0bac0d57b34268d6eca1bfb0d855059e9c8005
 
 === Settling Particles
 
