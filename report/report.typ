@@ -263,7 +263,6 @@ for our final partial velocities.
 	Unfortunately, Microsoft Windows is a thing. We did not want to touch Windows with our bare hands, so we touched it with a ten-foot pole by cross-compiling from Linux to Windows. We did not want a Windows end-user to need to carry a large DLL file everywhere the program is, so June decided to go through the effort of statically compiling the SDL3 library to statically compile our program. This allows the Windows binary to be truly portable. The methods of this static compilation were made simple through the Makefile.
 
 	== Debugging
-	=== Methods
 	Our methods of debugging differed greatly depending on what the issue exactly was, for bugs in the UI generally visual debugging, ie. looking at the screen was good enough, but for the physics simulations we needed a combination of print debugging using #code[SDL_Log()] which is a function analagous to #code[printf()] from C or #code[cout<< ] from C++, real debuggers like _CodeLLDB_ and _gdb_ and visual debugging via showing things on the UI, an example would be printing dots on collision.
 	=== Floating Point Errors
 	One bug which was identified as a problem early, but stayed through the project throughout was trying to find when a value is exactly zero. A seemily simple thing that can fail if not given a tolerence, we had to change a lot of our code to accomodate these errors.
