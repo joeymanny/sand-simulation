@@ -191,16 +191,12 @@ for our final partial velocities.
 	== Individual Sand Grains
 
 	== Sand Grain Collisions
-    General Collisions followed very closely to the given ideal conditions with a few minor changes. The detection for $A<=0, B<=0$ and $C<=0$ had to be changed to small ranges to account for minor floating point errors and there needed to be an overlap condition for the case where one particle was pushed into another. The new overlapping function had the form of a check of  #code[if(c < 0)] which would then impliment a "pushing" function #code[collision.add(correction)]where the correction is half the value in the normal direction of the overlap. This can inadvertently push particles into eachother causing phasing and jittering, but this was generally minimized by the particle settling function. Also, in our implimentation of stationary partcles.
+    General Collisions followed very closely to the given ideal conditions with a few minor changes. The detection for $A<=0, B<=0$ and $C<=0$ had to be changed to small ranges to account for minor floating point errors and there needed to be an overlap condition for the case where one particle was pushed into another. The new overlapping function had the form of a check of  #code[if(c < 0)] which would then impliment a "pushing" function #code[collision.add(correction)]where the correction is half the value in the normal direction of the overlap. This can inadvertently push particles into eachother causing phasing and jittering, but this was generally minimized by the particle settling function. Also, in our implimentation of stationary particles we needed to add a check for being fully or partially stationary, which was a simple binary #code[if] statement.
 
     == Particle Settling
 
 
 	== Putting Everything Together
-
-	=== The Main Loop
-
-	=== Last-Minute Addition: Settling Particles
 ]
 
 = User Interfacing
