@@ -103,52 +103,61 @@
 	#show box: set align()
 
 	== Algorithms
-	
+
 	=== Detecting Collisions
+<<<<<<< HEAD
 	
 	The relative position and velocity of the 
 	
 	the equation for the motion of a particle is
+=======
+
+	The equation for the motion of a particle is
+>>>>>>> 1d0bac0d57b34268d6eca1bfb0d855059e9c8005
 	#align(center)[$|arrow(p) + arrow(v)(t)| = 0$]
-	
-	where $p(x,y)$ is the current position of the particle as a point, and $v(x,y)dot.op t$ is a is a vector giving the change in position. While these are two seperate objects, they are both modeled by the Vec2 class.
-	
-	To give the object a radius we set 
+
+	where $p(x,y)$ is the current position of the particle as a point, and $v(x,y)dot.op t$ is a is a vector giving the change in position.
+
+	To give the object a radius we set
 	#align(center)[$|arrow(p) + arrow(v)(t)| = 2r$]
-	
+
 	and then we square both sides to make the quadratic function
 	#align(center)[$(|arrow(p) + arrow(v)(t)|)^2 = 4r^2$]
-	
-	Using the quadratic formula we finally end up with the values 
+
+	Using the quadratic formula we finally end up with the values
 	#align(center)[$A = arrow(v)(t) dot.op arrow(v)(t)$
-	
+
 	$B = 2 * arrow(p) dot.op arrow(v)(t)$
-	
+
 	$C = arrow(p) dot.op arrow(p) - 4r^2$
 	]
-	
+
 	and the quadratic equation solving for time. Some important distinctions are that:
-	
-- $B$ gives the speed at which they are moving towards eachother, if $B < 0$ they are approaching eachother, if $B > 0$ they are moving away, and we don't need to check time for collision.
+
+- $B$ gives the speed at which they are moving towards each other, if $B < 0$ they are approaching each other, if $B > 0$ they are moving away, and we don't need to check time for collision.
 
 - $C$ gives the overlap between the objects, if $C < 0$ they are overlapping, if $C > 0$ they are not touching, and if $C = 0$ they are currently touching. Each of these need their own special case.
 
-- The quadratic gives two possible solutions, the lesser of these solutions gives the time at which the particles first touch, whereas the greater gives the time at which they would fully pass though eachother. Only the negative case needs to be considered.
+- The quadratic gives two possible solutions, the lesser of these solutions gives the time at which the particles first touch, whereas the greater gives the time at which they would fully pass though each other. Only the negative case needs to be considered.
 
 Normalizing $t$ to the frame time, we check if the time is between $[0,1]$ which would tell us at what percent of the frame the two collided, then move the particles to that location.
 
 === Particle Collisions
 
+<<<<<<< HEAD
 Once we have the time at which the two particles collide, and the positions that they will be at that time, we can find the velocity vector by reflecting, then simply scale down the velocity by the remaining time left in the frame to find the partial velocity.
 
 To do this, first we have to find the normal vector between the two objects with 
 
 #align(center)[$arrow(p)_x $]
+=======
+Once we have the time at which the two particles collide, and the positions that they will be at that time, we can find the velocity vector by reflecting, then simply scale down
+>>>>>>> 1d0bac0d57b34268d6eca1bfb0d855059e9c8005
 
 === Settling Particles
 
 === Wall and Floor Collisions
-	
+
 
 	== Algorithm Optimization
 	We knew from the start that collisions would be calculation-heavy, especially with multiple particles. The naive way to test particle interactions would be to test every particle with every other particle to see if they collide. This method would result in about $n^2$ tests where $n$ is the number of particles, while also sometimes testing the same particles twice.
