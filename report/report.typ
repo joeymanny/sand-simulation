@@ -19,6 +19,12 @@
 
 	\
 
+	#show link: underline
+	#show link: set text(fill: blue);
+	#link("https://github.com/joeymanny/sand-simulation")
+
+	\
+
 	#context for a in document.author [
 		#par(a)
 	]
@@ -102,7 +108,7 @@
 	#show figure: set align(center)
 	#show box: set align(left)
 
-	== Algorithms
+	== Algorithms <algo>
 
 	=== Detecting Collisions
 
@@ -160,7 +166,7 @@ for our final partial velocities.
 
 	If any of these truth values are true, the particle collided with the screen. If the particle collided with the left or right side of the screen, we just reflect the $x$-component of $arrow(p)_f$. If the particle collided with the right side of the screen, we just reflect the $y$-component of $arrow(p)_f$. Anything after this is just just involves absorption and optimization, such as incorporating "partial velocity," which is mentioned in the next section.
 
-	== Algorithm Optimization
+	== Algorithm Optimization <opt>
 	We knew from the start that collisions would be calculation-heavy, especially with multiple particles. The naive way to test particle interactions would be to test every particle with every other particle to see if they collide. This method would result in about $n^2$ tests where $n$ is the number of particles, while also sometimes testing the same particles twice.
 
 	The first optimization we used was to test two particles' interactions, then each iteration adds one particle to test with the particles that have already been tested. This would result in no repeat tests, and an algorithm that performs $binom(n, 2)$ tests. This method would require some sort of new trajectory however, because what if two particles collided and then the third particle we test also collides with one of the first two? This is where June came up with "Partial Velocity." Lets say a particle has initial position $arrow(p)_i$ and initial velocity $arrow(v)_i$. Lets say a collision happens with said particle and another obstacle particle when the first particle is at position $arrow(p)_c$. Normally what you would do is redirect the velocity because of the collision, creating a new velocity $arrow(v)_p$, and update the particle's final position to $arrow(p)_f$ by doing $arrow(p)_c + arrow(v)_p$. We call "Partial Velocity" the $arrow(v)_p$ vector, and what we do instead is assign $arrow(v)_p$ as a member value of the sand particle, and update its position to $arrow(p)_c$.
@@ -176,6 +182,8 @@ for our final partial velocities.
 
 	This allows us to calculate further collisions between other particles considering using $arrow(p)_c$ as our initial position and $arrow(v)_p$ as our initial velocity, and even further it allows us to repeat this entire process all over again until no collisions were found in an iteration, or until $arrow(v)_p$ is low enough. Lastly, regular velocity is still considered, because we don't want a single collision to upright stop a particle. During collisions, we would simply redirect the particle's velocity, and shorten it based on absorption or friction, and only meaningfully shorten the partial velocity. At the beginning of every frame, we would refresh partial velocity to be equal to the regular velocity.
 
+	#colbreak()
+
 	The second optimization was to split the screen space into grids, and arrange the particles into grids. This would allow us, when considering a particle, index into the grids nearby to the particle's own grid and test collisions between only the particles in nearby grids. This speeds up collision detection tenfold. The amount of grids you index into relative to the current particle's grid is dependent on the highest velocity of any one particle observed in the collision detection loop.
 
 ]
@@ -190,11 +198,16 @@ for our final partial velocities.
     The Vec2 class, found under the #code[math.h] header file is a class which defines our particles and vectors. A constructor allows the initialization of an object to be given by it's position, and many standard mathematical operations accosicated with vectors make up the public functions. Because it is a user defined class, operations do not work and had to be refactored into functions like #code[.add()] for addition and #code[.scale()] for multiplication. There are other functions which allow the modification of the object defined, such as #code[.addAsign()] which not only performs the addition operation, but sets the value of the object equal to the resulting value, similar to the native C++ operation #code[a += b]. Given that this class is used for every object in the simulation, it was critical that no unexpected behaviors arose from it, for example, the function #code[.unit()] gave the unit vector of the inside vector by dividing the values by its magnitude, unfortunately it did not check if this magnitude was zero, causing a NaN value with undefined behavior and a lot of pain in debugging.
 
 	== Individual Sand Grains
+		Each sand grain is stored as a #code[SandGrain] object. Every sand grain has #code[Vec2] variables #code[position], #code[frameStartPosition], #code[velocity], and #code[partialVelocity]. Most of these are self-explanatory assuming you read through the #link(<algo>)[Algorithms] section. The new introduction here is #code[frameStartPosition], which is the position of a particle at the start of a frame and is used in #link(<settling>)[Particle Settling]. These fields cannot be directly modified outside of the #code[SandGrain] class, they are only modifiable through public functions like #code[updateVelocity()] or friend functions like #code[collideParticles()] talked about in #link(<coll>)[Sand Grain Collisions], and can only be obtained through getter functions like #code[getVelocity()].
 
-	== Sand Grain Collisions
+		Each sand grain object also has member values #code[stationary], #code[comfortablyStationary], #code[stationaryParticleCollided], and also #code[identifier]. The first three control particle settling and are more explained in the #link(<settling>)[Particle Settling] section. The last one assigns a unique number to each particle so that collisions don't test the exact same particle as particles a and b.
+
+		These #code[SandGrain] objects are stored in a three-dimensional vector wrapper class #code[SandGrid]. This is the grid mentioned at the last paragraph of #link(<opt>)[Algorithm Optimizations]. The first layer of this vector is the rows, the second layer is the columns, and the third layer represents a cell that holds the #code[SandGrain]s.
+
+	== Sand Grain Collisions <coll>
     General Collisions followed very closely to the given ideal conditions with a few minor changes. The detection for $A<=0, B<=0$ and $C<=0$ had to be changed to small ranges to account for minor floating point errors and there needed to be an overlap condition for the case where one particle was pushed into another. The new overlapping function had the form of a check of  #code[if(c < 0)] which would then impliment a "pushing" function #code[collision.add(correction)]where the correction is half the value in the normal direction of the overlap. This can inadvertently push particles into eachother causing phasing and jittering, but this was generally minimized by the particle settling function. Also, in our implimentation of stationary particles we needed to add a check for being fully or partially stationary, which was a simple binary #code[if] statement.
 
-    == Particle Settling
+    == Particle Settling <settling>
     Full particle settling was a function that was not exepcted to be necessary, given that in the real world it arises naturally from base principals. Unfortunately we found that in our code the collisions were inconsistant,especially when stacked, that a dedicated function was warrented. The settling function works by finding the positions and velocities of all particles after all collision calculations had been done, and normalizing their positions. It does this by finding the ammount inside an object each particle was, then moving it out but only by a percent, then, iterated multiple times, this allows each particle to find a normal "middle" to each of the surrounding objects this is then done in a seperate step to all grids adjacent to the particle. When this is done over all particles, it allows the program to find an ideal state at which the particles will be most at rest.
 
 
