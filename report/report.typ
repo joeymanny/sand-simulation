@@ -171,11 +171,11 @@ for our final partial velocities.
 
 	The first optimization we used was to test two particles' interactions, then each iteration adds one particle to test with the particles that have already been tested. This would result in no repeat tests, and an algorithm that performs $binom(n, 2)$ tests. This method would require some sort of new trajectory however, because what if two particles collided and then the third particle we test also collides with one of the first two? This is where June came up with "Partial Velocity." Lets say a particle has initial position $arrow(p)_i$ and initial velocity $arrow(v)_i$. Lets say a collision happens with said particle and another obstacle particle when the first particle is at position $arrow(p)_c$. Normally what you would do is redirect the velocity because of the collision, creating a new velocity $arrow(v)_p$, and update the particle's final position to $arrow(p)_f$ by doing $arrow(p)_c + arrow(v)_p$. We call "Partial Velocity" the $arrow(v)_p$ vector, and what we do instead is assign $arrow(v)_p$ as a member value of the sand particle, and update its position to $arrow(p)_c$.
 
-	#figure(
+	//#figure(
 		image("partialvelocity1.png"),
 		caption: "Partial velocity visualized."
 	) <pv1>
-	#figure(
+	//#figure(
 		image("partialvelocity2.png"),
 		caption: "Second collision for this frame"
 	) <pv2>
